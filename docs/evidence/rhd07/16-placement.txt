@@ -1,0 +1,50 @@
+# новый зритель Галя (0d000000-0000-4000-8000-000000000006) в режиме шардов: до размещения, размещение, после
+$ ../../scripts/pcurl.py 0d000000-0000-4000-8000-000000000006 -i -H Content-Type:application/json -H 'Idempotency-Key: lab07-galya' --data '{"shelf_id":"16000000-0000-4000-8000-000000000006","name":"На выходные","max_planned":5}' http://127.0.0.1:28081/v1/shelves | grep -v '^Date\|^Content-Length'
+HTTP/1.1 403 Forbidden
+Content-Type: application/json; charset=utf-8
+
+{"code":"tenant_not_placed"}
+
+$ docker compose -p orlova-fix-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-b psql -U postgres -d shelfcmd -c "INSERT INTO shelf.tenant_fences VALUES ('0d000000-0000-4000-8000-000000000006', 1, true, clock_timestamp())"
+INSERT 0 1
+
+$ docker compose -p orlova-fix-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c "BEGIN; INSERT INTO routing.tenant_placements(tenant_id, bucket_id) VALUES ('0d000000-0000-4000-8000-000000000006', 104); UPDATE routing.topology_meta SET version = version + 1, updated_at = clock_timestamp() RETURNING version; COMMIT"
+BEGIN
+INSERT 0 1
+ version 
+---------
+       3
+(1 row)
+
+UPDATE 1
+COMMIT
+
+$ sleep 11; docker compose -p orlova-fix-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml logs --no-log-prefix shelf-command 2>&1 | grep -o '"msg":"topology loaded"[^}]*' | tail -n 1
+"msg":"topology loaded","svc":"shelf-command","version":3,"shards":["shard-a","shard-b"]
+
+$ ../../scripts/pcurl.py 0d000000-0000-4000-8000-000000000006 -i -H Content-Type:application/json -H 'Idempotency-Key: lab07-galya' --data '{"shelf_id":"16000000-0000-4000-8000-000000000006","name":"На выходные","max_planned":5}' http://127.0.0.1:28081/v1/shelves | grep -v '^Date\|^Content-Length'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"id":"16000000-0000-4000-8000-000000000006","version":1}
+
+# переезд Бориса: барьер на shard-b закрыт
+$ docker compose -p orlova-fix-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml exec -T shard-b psql -U postgres -d shelfcmd -c "UPDATE shelf.tenant_fences SET writable = false WHERE tenant_id = '0b000000-0000-4000-8000-000000000002'"
+UPDATE 1
+
+$ ../../scripts/pcurl.py 0b000000-0000-4000-8000-000000000002 -i -H Content-Type:application/json -H 'Idempotency-Key: lab07-boris' --data '{"shelf_id":"16000000-0000-4000-8000-000000000007","name":"Пятница","max_planned":5}' http://127.0.0.1:28081/v1/shelves | grep -v '^Date\|^Content-Length'
+HTTP/1.1 503 Service Unavailable
+Content-Type: application/json; charset=utf-8
+Retry-After: 1
+
+{"code":"tenant_moving"}
+
+$ docker compose -p orlova-fix-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml exec -T shard-b psql -U postgres -d shelfcmd -c "UPDATE shelf.tenant_fences SET writable = true WHERE tenant_id = '0b000000-0000-4000-8000-000000000002'"
+UPDATE 1
+
+$ ../../scripts/pcurl.py 0b000000-0000-4000-8000-000000000002 -i -H Content-Type:application/json -H 'Idempotency-Key: lab07-boris' --data '{"shelf_id":"16000000-0000-4000-8000-000000000007","name":"Пятница","max_planned":5}' http://127.0.0.1:28081/v1/shelves | grep -v '^Date\|^Content-Length'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"id":"16000000-0000-4000-8000-000000000007","version":1}
+

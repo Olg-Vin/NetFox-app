@@ -1,0 +1,11 @@
+$ ./make-bin.sh && docker compose -p orlova-shelf up -d --force-recreate shelf-command 2>&1 | tail -n 1
+ Container orlova-shelf-shelf-command-1 Started 
+
+$ docker compose -p orlova-shelf exec -T command-db psql -U postgres -d shelfcmd -c "SELECT name FROM shelf.kit_migrations ORDER BY name"
+         name          
+-----------------------
+ 001_shelf.sql
+ 002_outbox_tenant.sql
+(2 rows)
+
+

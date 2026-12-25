@@ -1,0 +1,10 @@
+$ cd ../../services/shelf && go list -f '{{.ImportPath}}: {{join .Imports " "}}' ./internal/command ./internal/query
+plenka/shelf/internal/command: context github.com/google/uuid plenka/shelf/internal/shelf
+plenka/shelf/internal/query: context errors github.com/google/uuid
+
+$ grep -n 'DATABASE_URL' compose.yaml
+57:      DATABASE_URL: postgres://shelf_owner:shelf_owner_local@command-db:5432/shelfcmd?sslmode=disable&search_path=shelf
+58:      APP_DATABASE_URL: postgres://shelf_app:shelf_app_local@command-db:5432/shelfcmd?sslmode=disable&search_path=shelf
+70:      PROJECTOR_DATABASE_URL: postgres://shelf_projector:shelf_projector_local@query-db:5432/shelfview?sslmode=disable&search_path=shelf
+71:      DATABASE_URL: postgres://shelf_reader:shelf_reader_local@query-db:5432/shelfview?sslmode=disable&search_path=shelf
+

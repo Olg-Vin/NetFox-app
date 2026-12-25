@@ -1,0 +1,39 @@
+$ git log -1 --format='%h %<(60,trunc)%s'; go version
+d6010c2 ПКП-7, доработка 3: TestPlannedLimitUnderConcurrency счита..
+go version go1.26.0 linux/amd64
+
+$ cd services/shelf && go vet ./... && go test -race -count=1 -v . 2>&1 | grep -v '^=== RUN'
+    sharding_test.go:134: Аня   bucket=42  route=shard-a observed=shard-a
+    sharding_test.go:134: Борис bucket=112 route=shard-b observed=shard-b
+    sharding_test.go:134: Вера  bucket=13  route=shard-a observed=shard-a
+--- PASS: TestShardPhysicalPlacement (0.55s)
+    sharding_test.go:156: Аня кладёт фильм на полку Бориса: not found
+    sharding_test.go:166: прямая вставка на shard-a со ссылкой на полку Бориса: ERROR: insert or update on table "items" violates foreign key constraint "items_shelf_fk" (SQLSTATE 23503)
+--- PASS: TestShardForeignShelfRejected (0.64s)
+    sharding_test.go:201: запись закрыта: route epoch=1 shard epoch=1 writable=false: stale or fenced tenant route
+    sharding_test.go:201: эпоха 2, маршрут с эпохой 1: route epoch=1 shard epoch=2 writable=true: stale or fenced tenant route
+--- PASS: TestShardFenceRejectsStaleRoute (0.59s)
+    sharding_test.go:245: взято 1 событий, неотправленные остались у: [0c000000-0000-4000-8000-000000000003]
+--- PASS: TestShardRelayRespectsFences (0.65s)
+    shelf_test.go:143: первый ответ created {ID:34aabd06-a3c1-43ad-b54d-31c5178bd9d4 Status:planned Version:1}; повтор created {ID:34aabd06-a3c1-43ad-b54d-31c5178bd9d4 Status:planned Version:1} replay=true
+--- PASS: TestAddItemIdempotency (0.34s)
+    shelf_test.go:189: принято 5, отказ planned_limit 5, занято (ErrBusy) 0, прочие 0, повторов транзакции 24
+--- PASS: TestPlannedLimitUnderConcurrency (0.68s)
+--- PASS: TestMarkWatchedOptimistic (0.50s)
+    shelf_test.go:255: после сбоя outbox: пунктов 0, записей журнала 0
+--- PASS: TestRollbackWhenOutboxFails (0.55s)
+    shelf_test.go:280: прямая вставка на чужую полку: ERROR: insert or update on table "items" violates foreign key constraint "items_shelf_fk" (SQLSTATE 23503)
+--- PASS: TestForeignShelfIsInvisible (0.37s)
+    shelf_test.go:301: версия 2 раньше версии 1: event contract violation: version gap: have 0, received 2
+    shelf_test.go:308: v1: applied, v1 ещё раз: duplicate, v2: applied
+--- PASS: TestProjectorInboxAndVersionGap (0.58s)
+    shelf_test.go:360: страница 1: 31000000-0000-4000-8000-000000000001 31000000-0000-4000-8000-000000000002, next_after=31000000-0000-4000-8000-000000000002; страница 2: 31000000-0000-4000-8000-000000000003, next_after=""
+    shelf_test.go:372: сводка до: {Planned:1 Watched:3 HasOpen:true}, после просмотра последнего: {Planned:0 Watched:4 HasOpen:false}
+--- PASS: TestQueryModels (0.46s)
+    shelf_test.go:416: роль чтения, UPDATE витрины: ERROR: permission denied for table item_projection (SQLSTATE 42501)
+    shelf_test.go:436: роль чтения, контекст Бориса и plenka.projector=on: строк Ани 0
+--- PASS: TestReaderRoleCannotWrite (0.47s)
+    shelf_test.go:469: квитанции: добавление v1, просмотр v2; карточка: watched v2
+--- PASS: TestReadYourOwnWrites (0.39s)
+PASS
+ok  	plenka/shelf	7.794s

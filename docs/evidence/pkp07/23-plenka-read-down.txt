@@ -1,0 +1,45 @@
+$ docker compose stop shelf-query 2>&1 | tail -n 1; docker compose ps --format '{{.Service}} {{.State}}'
+ Container orlova-fix-shelf7-shelf-query-1 Stopped 
+command-db running
+kafka running
+query-db running
+shelf-command running
+
+$ docker compose logs --no-log-prefix --tail 3 shelf-query 2>&1 | cut -c1-160
+{"time":"2026-12-14T09:02:50.771138927Z","level":"WARN","msg":"kafka fetch","svc":"shelf-query","topic":"","partition":0,"err":"unable to join group session: un
+{"time":"2026-12-14T09:02:57.9626863Z","level":"INFO","msg":"event projected","svc":"shelf-query","partition":1,"offset":1,"item":"34000000-0000-4000-8000-00000
+{"time":"2026-12-14T09:03:08.669902707Z","level":"INFO","msg":"stopped","svc":"shelf-query"}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab07-add-2' --data '{"item_id":"34000000-0000-4000-8000-000000000002","title_id":"7e57f11a-0000-4000-8000-000000000302","title_name":"Огни большого города","priority":2}' http://127.0.0.1:28081/v1/shelves/14000000-0000-4000-8000-000000000007/items | grep -v '^Date\|^Content-Length'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"id":"34000000-0000-4000-8000-000000000002","status":"planned","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i 'http://127.0.0.1:28082/v1/items/34000000-0000-4000-8000-000000000002?min_version=1' 2>&1 | head -n 1
+curl: (7) Failed to connect to 127.0.0.1 port 28082 after 0 ms: Couldn't connect to server
+
+$ docker compose start shelf-query 2>&1 | tail -n 1; date +%T
+ Container orlova-fix-shelf7-shelf-query-1 Started 
+09:03:10
+
+$ for i in $(seq 35); do s=$(../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -o /dev/null -w '%{http_code}' 'http://127.0.0.1:28082/v1/items/34000000-0000-4000-8000-000000000002?min_version=1' 2>/dev/null | tail -n 1); echo "$(date +%T) $s"; [ "$s" = 200 ] && break; sleep 1; done
+09:03:10 000
+09:03:11 409
+09:03:12 409
+09:03:13 409
+09:03:14 409
+09:03:15 200
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i 'http://127.0.0.1:28082/v1/items/34000000-0000-4000-8000-000000000002?min_version=1' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"item_id":"34000000-0000-4000-8000-000000000002","shelf_id":"14000000-0000-4000-8000-000000000007","title_id":"7e57f11a-0000-4000-8000-000000000302","title_name":"Огни большого города","status":"planned","priority":2,"version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i http://127.0.0.1:28082/v1/shelves/14000000-0000-4000-8000-000000000007/summary | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"planned":1,"watched":1,"has_open":true}
+

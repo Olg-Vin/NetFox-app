@@ -1,0 +1,23 @@
+$ cd services/shelf && HIST_OUT=$PWD/../../docs/evidence/rhd07/hist.csv go test -race -count=1 -v ./internal/sharding/ 2>&1 | grep -v '^=== RUN'
+--- PASS: TestBucketForGolden (0.00s)
+    --- PASS: TestBucketForGolden/10000000-0000-0000-0000-000000000001 (0.00s)
+    --- PASS: TestBucketForGolden/20000000-0000-0000-0000-000000000002 (0.00s)
+    --- PASS: TestBucketForGolden/0a000000-0000-4000-8000-000000000001 (0.00s)
+    --- PASS: TestBucketForGolden/0b000000-0000-4000-8000-000000000002 (0.00s)
+    --- PASS: TestBucketForGolden/0c000000-0000-4000-8000-000000000003 (0.00s)
+    bucket_test.go:56: зрителей 10000, бакетов 128: min=57 max=103 среднее=78.12 ст.откл.=8.17; shard-a (0–63)=4969, shard-b (64–127)=5031
+--- PASS: TestBucketHistogram (0.06s)
+--- PASS: TestValidateRejectsBrokenSnapshots (0.00s)
+    --- PASS: TestValidateRejectsBrokenSnapshots/пропущен_бакет (0.00s)
+    --- PASS: TestValidateRejectsBrokenSnapshots/неизвестный_шард (0.00s)
+    --- PASS: TestValidateRejectsBrokenSnapshots/выключенный_шард (0.00s)
+    --- PASS: TestValidateRejectsBrokenSnapshots/бакет_каталога_не_равен_BucketFor (0.00s)
+    --- PASS: TestValidateRejectsBrokenSnapshots/бакет_вне_диапазона (0.00s)
+    --- PASS: TestValidateRejectsBrokenSnapshots/неизвестный_выделенный_шард (0.00s)
+    router_test.go:85: Аня bucket=42 route=shard-a; Борис bucket=112 route=shard-b
+--- PASS: TestRouteTenant (0.00s)
+    router_test.go:187: маршрутов 7032146, публикаций 3970, отказов «старая версия» 30, итоговая версия 4001
+--- PASS: TestConcurrentRouteAndReload (2.41s)
+PASS
+ok  	plenka/shelf/internal/sharding	3.500s
+

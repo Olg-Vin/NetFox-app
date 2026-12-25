@@ -8,5 +8,6 @@ use (
 	./services/gateway
 	./services/identity
 	./services/playback
+	./services/shelf
 	./tools
 )

@@ -1,0 +1,43 @@
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml up -d --wait shelf-command 2>&1 | tail -n 1
+ Container orlova-shelf-command-db-1 Healthy 
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml logs --no-log-prefix shelf-command 2>&1 | grep -o '"msg":"topology loaded"[^}]*'
+"msg":"topology loaded","svc":"shelf-command","version":1,"shards":["shard-a","shard-b"]
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab07-shard-anya' --data '{"item_id":"36000000-0000-4000-8000-000000000001","title_id":"7e57f11a-0000-4000-8000-000000000501","title_name":"Броненосец «Потёмкин»","priority":2}' http://127.0.0.1:28081/v1/shelves/14000000-0000-4000-8000-000000000007/items | sed -n '1p;$p'
+HTTP/1.1 201 Created
+{"id":"36000000-0000-4000-8000-000000000001","status":"planned","version":1}
+
+$ ../../scripts/pcurl.py 0b000000-0000-4000-8000-000000000002 -i -H Content-Type:application/json -H 'Idempotency-Key: lab07-shard-boris' --data '{"item_id":"36000000-0000-4000-8000-000000000002","title_id":"7e57f11a-0000-4000-8000-000000000502","title_name":"Навигатор","priority":2}' http://127.0.0.1:28081/v1/shelves/15000000-0000-4000-8000-000000000002/items | sed -n '1p;$p'
+HTTP/1.1 201 Created
+{"id":"36000000-0000-4000-8000-000000000002","status":"planned","version":1}
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml exec -T shard-a psql -U postgres -d shelfcmd -c "SELECT 'shard-a' AS db, tenant_id, aggregate_id, sent_at IS NOT NULL AS published FROM shelf.outbox WHERE aggregate_id LIKE '36000000%'"
+   db    |              tenant_id               |             aggregate_id             | published 
+---------+--------------------------------------+--------------------------------------+-----------
+ shard-a | 0a000000-0000-4000-8000-000000000001 | 36000000-0000-4000-8000-000000000001 | t
+(1 row)
+
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml exec -T shard-b psql -U postgres -d shelfcmd -c "SELECT 'shard-b' AS db, tenant_id, aggregate_id, sent_at IS NOT NULL AS published FROM shelf.outbox WHERE aggregate_id LIKE '36000000%'"
+   db    |              tenant_id               |             aggregate_id             | published 
+---------+--------------------------------------+--------------------------------------+-----------
+ shard-b | 0b000000-0000-4000-8000-000000000002 | 36000000-0000-4000-8000-000000000002 | t
+(1 row)
+
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml exec -T command-db psql -U postgres -d shelfcmd -c "SELECT 'command-db' AS db, tenant_id, aggregate_id, sent_at IS NOT NULL AS published FROM shelf.outbox WHERE aggregate_id LIKE '36000000%'"
+ db | tenant_id | aggregate_id | published 
+----+-----------+--------------+-----------
+(0 rows)
+
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 http://127.0.0.1:28082/v1/items/36000000-0000-4000-8000-000000000001
+{"item_id":"36000000-0000-4000-8000-000000000001","shelf_id":"14000000-0000-4000-8000-000000000007","title_id":"7e57f11a-0000-4000-8000-000000000501","title_name":"Броненосец «Потёмкин»","status":"planned","priority":2,"version":1}
+
+$ ../../scripts/pcurl.py 0b000000-0000-4000-8000-000000000002 http://127.0.0.1:28082/v1/items/36000000-0000-4000-8000-000000000002
+{"item_id":"36000000-0000-4000-8000-000000000002","shelf_id":"15000000-0000-4000-8000-000000000002","title_id":"7e57f11a-0000-4000-8000-000000000502","title_name":"Навигатор","status":"planned","priority":2,"version":1}
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml exec -T command-db psql -U shelf_app -d shelfcmd -c "SET search_path=shelf; SELECT set_config('plenka.user_id','0a000000-0000-4000-8000-000000000001',false); INSERT INTO shelves(tenant_id,id,name,max_planned) VALUES ('0a000000-0000-4000-8000-000000000001',gen_random_uuid(),'старый бинарник',5)" 2>&1 | tail -n 1
+ERROR:  permission denied for table shelves
+

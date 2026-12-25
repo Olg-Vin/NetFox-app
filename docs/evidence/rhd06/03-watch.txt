@@ -1,0 +1,32 @@
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-complete' --data-binary @requests/watch-item.json http://127.0.0.1:28081/v1/items/30000000-0000-4000-8000-000000000001/watched
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:13 GMT
+Content-Length: 77
+
+{"id":"30000000-0000-4000-8000-000000000001","status":"watched","version":2}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-complete' --data-binary @requests/watch-item.json http://127.0.0.1:28081/v1/items/30000000-0000-4000-8000-000000000001/watched
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:13 GMT
+Content-Length: 77
+
+{"id":"30000000-0000-4000-8000-000000000001","status":"watched","version":2}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-complete-2' --data-binary @requests/watch-item.json http://127.0.0.1:28081/v1/items/30000000-0000-4000-8000-000000000001/watched
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:13 GMT
+Content-Length: 28
+
+{"code":"version_conflict"}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-create' --data-binary @requests/add-item.json http://127.0.0.1:28081/v1/shelves/11000000-0000-4000-8000-000000000001/items
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:13 GMT
+Content-Length: 77
+
+{"id":"30000000-0000-4000-8000-000000000001","status":"planned","version":1}
+

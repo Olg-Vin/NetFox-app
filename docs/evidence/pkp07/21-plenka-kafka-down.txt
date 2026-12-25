@@ -1,0 +1,53 @@
+$ docker compose stop kafka 2>&1 | tail -n 1; docker compose ps --format '{{.Service}} {{.State}}'
+ Container orlova-fix-shelf7-kafka-1 Stopped 
+command-db running
+query-db running
+shelf-command running
+shelf-query running
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab07-watch-1' --data '{"expected_version":1}' http://127.0.0.1:28081/v1/items/34000000-0000-4000-8000-000000000001/watched | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"id":"34000000-0000-4000-8000-000000000001","status":"watched","version":2}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i http://127.0.0.1:28082/v1/items/34000000-0000-4000-8000-000000000001 | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"item_id":"34000000-0000-4000-8000-000000000001","shelf_id":"14000000-0000-4000-8000-000000000007","title_id":"7e57f11a-0000-4000-8000-000000000301","title_name":"Малыш","status":"planned","priority":1,"version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i 'http://127.0.0.1:28082/v1/items/34000000-0000-4000-8000-000000000001?min_version=2' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 409 Conflict
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Retry-After: 1
+
+{"code":"projection_not_ready","current_version":1,"required_version":2}
+
+$ docker compose up -d --wait kafka 2>&1 | tail -n 1; date +%T
+ Container orlova-fix-shelf7-kafka-1 Healthy 
+09:02:55
+
+$ for i in $(seq 35); do s=$(../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -o /dev/null -w '%{http_code}' 'http://127.0.0.1:28082/v1/items/34000000-0000-4000-8000-000000000001?min_version=2' | tail -n 1); echo "$(date +%T) $s"; [ "$s" = 200 ] && break; sleep 1; done
+09:02:55 409
+09:02:56 409
+09:02:57 409
+09:02:58 200
+
+$ docker compose logs --no-log-prefix --since 60s shelf-query 2>&1 | grep -o '"time":"[^"]*"\|"msg":"[^"]*"' | paste - - | cut -c9-80
+2026-12-14T09:02:39.323404234Z"	"msg":"listening"
+2026-12-14T09:02:43.920664857Z"	"msg":"event projected"
+2026-12-14T09:02:47.014378371Z"	"msg":"kafka fetch"
+2026-12-14T09:02:47.226269376Z"	"msg":"kafka fetch"
+2026-12-14T09:02:47.734985137Z"	"msg":"kafka fetch"
+2026-12-14T09:02:48.674947341Z"	"msg":"kafka fetch"
+2026-12-14T09:02:50.771138927Z"	"msg":"kafka fetch"
+2026-12-14T09:02:57.9626863Z"	"msg":"event projected"
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i 'http://127.0.0.1:28082/v1/items/34000000-0000-4000-8000-000000000001?min_version=2' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"item_id":"34000000-0000-4000-8000-000000000001","shelf_id":"14000000-0000-4000-8000-000000000007","title_id":"7e57f11a-0000-4000-8000-000000000301","title_name":"Малыш","status":"watched","priority":1,"version":2}
+

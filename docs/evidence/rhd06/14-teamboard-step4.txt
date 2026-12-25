@@ -1,0 +1,48 @@
+# шаг 4: чужая организация, отказ базы команд, отказ базы чтения
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer beta-secret' http://127.0.0.1:28072/tasks/30000000-0000-0000-0000-000000000001 | grep -v '^Date\|^Content-Length\|^Content-Type\|^$'
+HTTP/1.1 404 Not Found
+
+{"error":"not projected or not found"}
+
+$ docker compose -p orlova-fix-teamboard -f compose.yaml -f compose.orlova.yaml stop command-db 2>&1 | tail -n 1
+ Container orlova-fix-teamboard-command-db-1 Stopped 
+
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' -H 'Idempotency-Key: lab07-down' -H 'Content-Type: application/json' --data '{"task_id":"30000000-0000-0000-0000-000000000002","project_id":"11000000-0000-0000-0000-000000000001","title":"Пока база лежит"}' http://127.0.0.1:28071/tasks | grep -v '^Date\|^Content-Length\|^Content-Type\|^$'
+HTTP/1.1 503 Service Unavailable
+
+{"error":"Service Unavailable"}
+
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' http://127.0.0.1:28072/tasks/30000000-0000-0000-0000-000000000001 | grep -v '^Date\|^Content-Length\|^Content-Type\|^$' | cut -c1-120
+HTTP/1.1 200 OK
+
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"30000000-0000-0000-0000-000000000001","project_id":"11000
+
+$ docker compose -p orlova-fix-teamboard -f compose.yaml -f compose.orlova.yaml start command-db 2>&1 | tail -n 1; sleep 3
+ Container orlova-fix-teamboard-command-db-1 Started 
+
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' -H 'Idempotency-Key: lab07-up' -H 'Content-Type: application/json' --data '{"task_id":"30000000-0000-0000-0000-000000000002","project_id":"11000000-0000-0000-0000-000000000001","title":"После подъёма базы"}' http://127.0.0.1:28071/tasks | grep -v '^Date\|^Content-Length\|^Content-Type\|^$'
+HTTP/1.1 201 Created
+
+{"task_id":"30000000-0000-0000-0000-000000000002","status":"open","version":1}
+
+$ docker compose -p orlova-fix-teamboard -f compose.yaml -f compose.orlova.yaml stop query-db 2>&1 | tail -n 1
+ Container orlova-fix-teamboard-query-db-1 Stopped 
+
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' -H 'Idempotency-Key: lab07-qdown' -H 'Content-Type: application/json' --data '{"task_id":"30000000-0000-0000-0000-000000000003","project_id":"11000000-0000-0000-0000-000000000001","title":"Пока лежит чтение"}' http://127.0.0.1:28071/tasks | grep -v '^Date\|^Content-Length\|^Content-Type\|^$'
+HTTP/1.1 201 Created
+
+{"task_id":"30000000-0000-0000-0000-000000000003","status":"open","version":1}
+
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' http://127.0.0.1:28072/tasks/30000000-0000-0000-0000-000000000003 | grep -v '^Date\|^Content-Length\|^Content-Type\|^$'
+HTTP/1.1 503 Service Unavailable
+
+{"error":"query database unavailable"}
+
+$ docker compose -p orlova-fix-teamboard -f compose.yaml -f compose.orlova.yaml up -d --wait query-db 2>&1 | tail -n 1; sleep 3
+ Container orlova-fix-teamboard-query-db-1 Healthy 
+
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' http://127.0.0.1:28072/tasks/30000000-0000-0000-0000-000000000003 | grep -v '^Date\|^Content-Length\|^Content-Type\|^$' | cut -c1-160
+HTTP/1.1 200 OK
+
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"30000000-0000-0000-0000-000000000003","project_id":"11000000-0000-0000-0000-000000000001","title"
+

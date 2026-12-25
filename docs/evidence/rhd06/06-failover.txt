@@ -1,0 +1,22 @@
+$ docker compose -p orlova-shelf stop command-db 2>&1 | tail -n 1
+ Container orlova-shelf-command-db-1 Stopped 
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i http://127.0.0.1:28082/v1/items/30000000-0000-4000-8000-000000000001
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:16 GMT
+Content-Length: 258
+
+{"item_id":"30000000-0000-4000-8000-000000000001","shelf_id":"11000000-0000-4000-8000-000000000001","title_id":"7e57f11a-0000-4000-8000-000000000001","title_name":"Носферату, симфония ужаса","status":"watched","priority":1,"version":2}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-create-4' --data-binary @requests/add-item-4.json http://127.0.0.1:28081/v1/shelves/11000000-0000-4000-8000-000000000001/items
+HTTP/1.1 503 Service Unavailable
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:16 GMT
+Content-Length: 23
+
+{"code":"unavailable"}
+
+$ docker compose -p orlova-shelf up -d --wait command-db 2>&1 | tail -n 1
+ Container orlova-shelf-command-db-1 Healthy 
+

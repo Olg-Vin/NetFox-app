@@ -1,0 +1,47 @@
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-shelf' --data-binary @requests/create-shelf.json http://127.0.0.1:28081/v1/shelves
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:11 GMT
+Content-Length: 58
+
+{"id":"11000000-0000-4000-8000-000000000001","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-create' --data-binary @requests/add-item.json http://127.0.0.1:28081/v1/shelves/11000000-0000-4000-8000-000000000001/items
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:12 GMT
+Content-Length: 77
+
+{"id":"30000000-0000-4000-8000-000000000001","status":"planned","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-create' --data-binary @requests/add-item.json http://127.0.0.1:28081/v1/shelves/11000000-0000-4000-8000-000000000001/items
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:12 GMT
+Content-Length: 77
+
+{"id":"30000000-0000-4000-8000-000000000001","status":"planned","version":1}
+
+$ docker compose -p orlova-shelf exec -T command-db psql -U postgres -d shelfcmd -c 'SELECT id, title_name, status, version FROM shelf.items ORDER BY id;'
+                  id                  |        title_name         | status  | version 
+--------------------------------------+---------------------------+---------+---------
+ 30000000-0000-4000-8000-000000000001 | Носферату, симфония ужаса | planned |       1
+(1 row)
+
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i http://127.0.0.1:28082/v1/items/30000000-0000-4000-8000-000000000001
+HTTP/1.1 404 Not Found
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:12 GMT
+Content-Length: 21
+
+{"code":"not_found"}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i http://127.0.0.1:28082/v1/items/30000000-0000-4000-8000-000000000001
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:13 GMT
+Content-Length: 258
+
+{"item_id":"30000000-0000-4000-8000-000000000001","shelf_id":"11000000-0000-4000-8000-000000000001","title_id":"7e57f11a-0000-4000-8000-000000000001","title_name":"Носферату, симфония ужаса","status":"planned","priority":1,"version":1}
+

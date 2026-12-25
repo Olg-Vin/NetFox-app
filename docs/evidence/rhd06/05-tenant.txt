@@ -1,0 +1,19 @@
+$ ../../scripts/pcurl.py 0b000000-0000-4000-8000-000000000002 -i http://127.0.0.1:28082/v1/items/30000000-0000-4000-8000-000000000001
+HTTP/1.1 404 Not Found
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:15 GMT
+Content-Length: 21
+
+{"code":"not_found"}
+
+$ ../../scripts/pcurl.py 0b000000-0000-4000-8000-000000000002 http://127.0.0.1:28082/v1/shelves/11000000-0000-4000-8000-000000000001/summary
+{"planned":0,"watched":0,"has_open":false}
+
+$ ../../scripts/pcurl.py 0b000000-0000-4000-8000-000000000002 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-boris' --data-binary @requests/watch-item.json http://127.0.0.1:28081/v1/items/30000000-0000-4000-8000-000000000001/watched
+HTTP/1.1 404 Not Found
+Content-Type: application/json; charset=utf-8
+Date: Mon, 14 Dec 2026 00:57:16 GMT
+Content-Length: 21
+
+{"code":"not_found"}
+

@@ -1,0 +1,19 @@
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -H Content-Type:application/json -H 'Idempotency-Key: lab06-l-shelf' --data '{"shelf_id":"13000000-0000-4000-8000-000000000003","name":"На один вечер","max_planned":2}' http://127.0.0.1:28081/v1/shelves
+{"id":"13000000-0000-4000-8000-000000000003","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-l-add-1' --data '{"item_id":"33000000-0000-4000-8000-000000000001","title_id":"7e57f11a-0000-4000-8000-000000000201","title_name":"Фильм 1"}' http://127.0.0.1:28081/v1/shelves/13000000-0000-4000-8000-000000000003/items | sed -n '1p;$p'
+HTTP/1.1 201 Created
+{"id":"33000000-0000-4000-8000-000000000001","status":"planned","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-l-add-2' --data '{"item_id":"33000000-0000-4000-8000-000000000002","title_id":"7e57f11a-0000-4000-8000-000000000202","title_name":"Фильм 2"}' http://127.0.0.1:28081/v1/shelves/13000000-0000-4000-8000-000000000003/items | sed -n '1p;$p'
+HTTP/1.1 201 Created
+{"id":"33000000-0000-4000-8000-000000000002","status":"planned","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-l-add-3' --data '{"item_id":"33000000-0000-4000-8000-000000000003","title_id":"7e57f11a-0000-4000-8000-000000000203","title_name":"Фильм 3"}' http://127.0.0.1:28081/v1/shelves/13000000-0000-4000-8000-000000000003/items | sed -n '1p;$p'
+HTTP/1.1 409 Conflict
+{"code":"planned_limit"}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab06-l-add-2' --data '{"item_id":"33000000-0000-4000-8000-000000000002","title_id":"7e57f11a-0000-4000-8000-000000000999","title_name":"Подмена"}' http://127.0.0.1:28081/v1/shelves/13000000-0000-4000-8000-000000000003/items | sed -n '1p;$p'
+HTTP/1.1 409 Conflict
+{"code":"command_conflict"}
+

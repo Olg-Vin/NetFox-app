@@ -1,0 +1,9 @@
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml exec shard-a psql -U postgres -d shelfcmd -Atc "SELECT 'shard-a, строк Бориса: ' || (SELECT count(*) FROM shelf.items WHERE tenant_id='0b000000-0000-4000-8000-000000000002') + (SELECT count(*) FROM shelf.shelves WHERE tenant_id='0b000000-0000-4000-8000-000000000002')"
+shard-a, строк Бориса: 0
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml exec shard-b psql -U postgres -d shelfcmd -Atc "SELECT 'shard-b, строк Ани: ' || (SELECT count(*) FROM shelf.items WHERE tenant_id='0a000000-0000-4000-8000-000000000001') + (SELECT count(*) FROM shelf.shelves WHERE tenant_id='0a000000-0000-4000-8000-000000000001')"
+shard-b, строк Ани: 0
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml exec shard-a psql -U postgres -d shelfcmd -Atc "SELECT shard_id FROM shelf.local_shard_identity"
+shard-a
+

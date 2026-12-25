@@ -1,0 +1,15 @@
+# РХД-07: сервис команд в шардированном режиме. Данные зрителей — на
+# shard-a и shard-b, каталог топологии — в прежней command-db (схема routing).
+#   docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml -f compose.sharded.yaml up -d shelf-command
+services:
+  shelf-command:
+    environment:
+      SHARDS: shard-a,shard-b
+      CATALOG_DATABASE_URL: postgres://shelf_owner:shelf_owner_local@command-db:5432/shelfcmd?sslmode=disable&search_path=routing
+      SHARD_SHARD_A_DATABASE_URL: postgres://shelf_owner:shelf_owner_local@shard-a:5432/shelfcmd?sslmode=disable&search_path=shelf
+      SHARD_SHARD_A_APP_DATABASE_URL: postgres://shelf_app:shelf_app_local@shard-a:5432/shelfcmd?sslmode=disable&search_path=shelf
+      SHARD_SHARD_B_DATABASE_URL: postgres://shelf_owner:shelf_owner_local@shard-b:5432/shelfcmd?sslmode=disable&search_path=shelf
+      SHARD_SHARD_B_APP_DATABASE_URL: postgres://shelf_app:shelf_app_local@shard-b:5432/shelfcmd?sslmode=disable&search_path=shelf
+    depends_on:
+      shard-a: { condition: service_healthy }
+      shard-b: { condition: service_healthy }

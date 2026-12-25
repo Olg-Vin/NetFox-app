@@ -1,0 +1,60 @@
+{"format":"teamboard-snapshot-v1","snapshot_id":"954b55a3-94bb-48ba-9428-7892e3ee16ba","topic":"rhd07.task-events.v1","next_offsets":{"0":76}}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"00dc0f7f-1ea8-4757-a72e-b9981181c915","project_id":"11000000-0000-0000-0000-000000000001","title":"page","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"0262f694-893b-40c4-8429-7a0b48457aa6","project_id":"c6ef22da-0bb9-45d2-a8b9-8c69a1527fad","title":"test","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"06549eea-c5b9-4072-8514-35a7ab46e144","project_id":"11000000-0000-0000-0000-000000000001","title":"page","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"0934559b-76ab-4c90-932b-7ac4a6fddac5","project_id":"11000000-0000-0000-0000-000000000001","title":"Legacy without event","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"0c824bcc-b6e1-4fc9-8671-a8d9ca108f7f","project_id":"11000000-0000-0000-0000-000000000001","title":"crash AFTER","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"0ecefec1-0a9b-47f9-b58c-50288a3553c6","project_id":"11000000-0000-0000-0000-000000000001","title":"page","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"0fe0e696-f606-4eb0-91f6-8f5b9becdb52","project_id":"11000000-0000-0000-0000-000000000001","title":"query DB offline","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"11e4db51-eccc-4a59-9bf9-ab40796134d6","project_id":"11000000-0000-0000-0000-000000000001","title":"broker offline","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"14bc1d61-ff4d-4cae-b16a-6ef2abb0dec2","project_id":"11000000-0000-0000-0000-000000000001","title":"first","status":"done","version":2}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"1590c04f-1ddc-437a-9830-c29c1cea415d","project_id":"11000000-0000-0000-0000-000000000001","title":"crash AFTER","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"173c5fd9-b1fe-4dc1-96a2-308ccd20cbac","project_id":"11000000-0000-0000-0000-000000000001","title":"Проверить две границы CQRS","status":"done","version":2}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"19d44289-c150-45a9-9877-031afd93d14e","project_id":"11000000-0000-0000-0000-000000000001","title":"Создано при отказе чтения","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"1cd76b2c-d343-44f4-b700-0a9f27c0f6a8","project_id":"11000000-0000-0000-0000-000000000001","title":"page","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"2260e771-6121-44ed-b3f7-da30457747cb","project_id":"11000000-0000-0000-0000-000000000001","title":"crash BEFORE","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"28efdf1d-11c2-45a5-891b-d25664fe140e","project_id":"11000000-0000-0000-0000-000000000001","title":"after switch","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"2a4ba65b-4676-4b9b-bf63-433a94a86b49","project_id":"11000000-0000-0000-0000-000000000001","title":"page","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"2adba925-cb56-4758-af6c-0d8df197ae07","project_id":"11000000-0000-0000-0000-000000000001","title":"crash BEFORE","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"2b3b928a-cc14-4e8f-86c8-775b11454eee","project_id":"951acf9e-053b-4dcf-98cc-114d76344219","title":"test","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"2ebb6163-04df-400f-b5ba-9f2a0da44602","project_id":"8e89b393-2b99-45ad-a68f-b8082b0e06a1","title":"test","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"30b8d595-d565-46b9-a84a-4e39b37c327b","project_id":"4f53ebfd-2f36-419d-9c6c-06e27ace31f7","title":"test","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"3b2ddcda-a1c1-4baf-9486-649b610105f9","project_id":"11000000-0000-0000-0000-000000000001","title":"first","status":"done","version":2}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"4176f689-3896-4b76-9b51-6b0b1ac02c79","project_id":"11000000-0000-0000-0000-000000000001","title":"restart offline","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"4405ee3c-c9c6-47ca-b41c-b2be004a2bda","project_id":"11000000-0000-0000-0000-000000000001","title":"first","status":"done","version":2}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"49449170-5a26-48f6-b3bf-da4e94b92612","project_id":"11000000-0000-0000-0000-000000000001","title":"broker offline","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"4a01c745-3ff7-4be4-be3f-2e6edac59d56","project_id":"11000000-0000-0000-0000-000000000001","title":"page","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"4aababdf-a433-49f6-bf28-8abce13f4824","project_id":"11000000-0000-0000-0000-000000000001","title":"query DB offline","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"4e18963f-6454-495d-88a2-d64de750a586","project_id":"11000000-0000-0000-0000-000000000001","title":"page","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"534ffbbb-4bed-4f07-9f66-f77a1e043035","project_id":"11000000-0000-0000-0000-000000000001","title":"page","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"57b8737f-d812-4c92-a1bc-61af6a459784","project_id":"11000000-0000-0000-0000-000000000001","title":"query DB offline","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"59158455-7fed-4be1-b773-57ffd6651b54","project_id":"11000000-0000-0000-0000-000000000001","title":"pre-outbox","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"622b5ef5-d14f-4c0f-9bf5-9af189660dda","project_id":"11000000-0000-0000-0000-000000000001","title":"restart offline","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"62dab95a-d4ed-4495-bcd9-9a91f6f19dbc","project_id":"11000000-0000-0000-0000-000000000001","title":"crash AFTER","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"6cec5d4a-945b-4d17-9cbd-0ff4c988995f","project_id":"d314275f-4bed-4bd3-82f9-27c2947f1bf4","title":"test","status":"done","version":2}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"6dbc793d-12bb-4a4a-93ce-d19b2cfaa990","project_id":"11000000-0000-0000-0000-000000000001","title":"pre-outbox","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"774d62f6-961d-400b-aed3-0ea29ec03af6","project_id":"c1c5b910-aea9-495c-99db-fd0a07ce46cd","title":"test","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"7c58306e-2628-4435-a4fb-0b12731fc89b","project_id":"11000000-0000-0000-0000-000000000001","title":"page","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"7ef159c9-3669-45ad-a569-a29366bf37ae","project_id":"ccf3b1bc-02e2-4c87-b6da-7ae0902c2c42","title":"test","status":"done","version":2}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"95ffe8e1-d5f1-4ef8-909b-f9a226a0250d","project_id":"11000000-0000-0000-0000-000000000001","title":"page","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"a40b59a2-62f9-4b5c-b422-47792fa9028f","project_id":"11000000-0000-0000-0000-000000000001","title":"after switch","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"a93919f8-be9f-427f-ad6c-0dfef87d930f","project_id":"1e641eea-14fd-4d74-89d0-8e57e430a2dd","title":"test","status":"done","version":2}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"aa104509-8a4f-4f75-ace5-e2c4a568e98a","project_id":"11000000-0000-0000-0000-000000000001","title":"broker offline","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"ac4ed21a-22e6-495b-ba39-b7d7ec33a703","project_id":"11000000-0000-0000-0000-000000000001","title":"first","status":"done","version":2}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"baa27ebc-5886-43c8-a4a7-5f26a0132931","project_id":"11000000-0000-0000-0000-000000000001","title":"crash BEFORE","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"c10dc4b0-e9e8-4e48-8dbf-9f30b08d6072","project_id":"11000000-0000-0000-0000-000000000001","title":"restart offline","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"c4a5affc-2455-4e75-8579-ce24391045ca","project_id":"13ae17c8-ab70-4293-a55b-9ece61eb3659","title":"test","status":"done","version":2}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"ce63ad8b-27e2-4e86-9718-a8b6674afef0","project_id":"11000000-0000-0000-0000-000000000001","title":"page","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"d524fbe5-4178-4ac8-ab9d-dff715778423","project_id":"672466d8-9bea-42a0-8a60-8fb3f3e4643d","title":"test","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"df989d3d-872f-4bbd-822b-f7a969b8015d","project_id":"2d072965-7f4a-425e-b92c-b67a69f779ec","title":"test","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"e0ef3a83-622f-4e09-a051-93279ec9dc86","project_id":"71b1c519-5048-400a-b1db-9ac02290bcaa","title":"test","status":"done","version":2}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"e62ac33f-131d-4a18-81c7-4e0ecf02a88b","project_id":"11000000-0000-0000-0000-000000000001","title":"pre-outbox","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"e96034b1-129f-4954-9014-724d374c97bc","project_id":"11000000-0000-0000-0000-000000000001","title":"page","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"ee130d4c-a0e7-48cb-9c24-b1442bca418f","project_id":"e1571f6b-7a84-4189-9983-b6747ea462e7","title":"test","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"ee2472d0-7f00-4c34-81da-8da3cb61b9de","project_id":"4b421306-2d8f-4ad4-887f-a15788971b8e","title":"test","status":"open","version":1}
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"fef4f69f-3d44-4e31-9c3e-ec5ea421d417","project_id":"907564c5-d377-4fdb-8e56-100b0407b8c5","title":"test","status":"open","version":1}
+{"tenant_id":"20000000-0000-0000-0000-000000000002","task_id":"14bc1d61-ff4d-4cae-b16a-6ef2abb0dec2","project_id":"22000000-0000-0000-0000-000000000002","title":"beta","status":"open","version":1}
+{"tenant_id":"20000000-0000-0000-0000-000000000002","task_id":"3b2ddcda-a1c1-4baf-9486-649b610105f9","project_id":"22000000-0000-0000-0000-000000000002","title":"beta","status":"open","version":1}
+{"tenant_id":"20000000-0000-0000-0000-000000000002","task_id":"4405ee3c-c9c6-47ca-b41c-b2be004a2bda","project_id":"22000000-0000-0000-0000-000000000002","title":"beta","status":"open","version":1}
+{"tenant_id":"20000000-0000-0000-0000-000000000002","task_id":"ac4ed21a-22e6-495b-ba39-b7d7ec33a703","project_id":"22000000-0000-0000-0000-000000000002","title":"beta","status":"open","version":1}
+{"sha256":"5452053eb8a0aa3ea756865477d675086d8d6c082ac78cabc28ee2a1ab6d7bfe","rows":58}

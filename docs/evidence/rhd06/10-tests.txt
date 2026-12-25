@@ -1,0 +1,25 @@
+$ git log -1 --format="%h %s" | cut -c1-60; go version
+36bad94 РХД-06, доработка 1: политика з
+go version go1.26.0 linux/amd64
+
+$ cd services/shelf && go vet ./... && go test -race -count=1 -v -run 'TestAddItemIdempotency|TestPlannedLimitUnderConcurrency|TestMarkWatchedOptimistic|TestRollbackWhenOutboxFails|TestForeignShelfIsInvisible|TestProjectorInboxAndVersionGap|TestQueryModels|TestReaderRoleCannotWrite' . 2>&1 | grep -v '^=== RUN'
+    shelf_test.go:143: первый ответ 201 {ID:4c2850c1-6fd7-41c3-8d3d-ae1817c459c0 Status:planned Version:1}; повтор 201 {ID:4c2850c1-6fd7-41c3-8d3d-ae1817c459c0 Status:planned Version:1} replay=true
+--- PASS: TestAddItemIdempotency (0.18s)
+    shelf_test.go:184: принято 5, отказ planned_limit 5, прочие 0, повторов транзакции 16
+--- PASS: TestPlannedLimitUnderConcurrency (0.34s)
+--- PASS: TestMarkWatchedOptimistic (0.23s)
+    shelf_test.go:246: после сбоя outbox: пунктов 0, записей журнала 0
+--- PASS: TestRollbackWhenOutboxFails (0.20s)
+    shelf_test.go:271: прямая вставка на чужую полку: ERROR: insert or update on table "items" violates foreign key constraint "items_shelf_fk" (SQLSTATE 23503)
+--- PASS: TestForeignShelfIsInvisible (0.19s)
+    shelf_test.go:292: версия 2 раньше версии 1: event contract violation: version gap: have 0, received 2
+    shelf_test.go:299: v1: applied, v1 ещё раз: duplicate, v2: applied
+--- PASS: TestProjectorInboxAndVersionGap (0.19s)
+    shelf_test.go:351: страница 1: 31000000-0000-4000-8000-000000000001 31000000-0000-4000-8000-000000000002, next_after=31000000-0000-4000-8000-000000000002; страница 2: 31000000-0000-4000-8000-000000000003, next_after=""
+    shelf_test.go:363: сводка до: {Planned:1 Watched:3 HasOpen:true}, после просмотра последнего: {Planned:0 Watched:4 HasOpen:false}
+--- PASS: TestQueryModels (0.26s)
+    shelf_test.go:407: роль чтения, UPDATE витрины: ERROR: permission denied for table item_projection (SQLSTATE 42501)
+    shelf_test.go:427: роль чтения, контекст Бориса и plenka.projector=on: строк Ани 0
+--- PASS: TestReaderRoleCannotWrite (0.26s)
+PASS
+ok  	plenka/shelf	2.886s

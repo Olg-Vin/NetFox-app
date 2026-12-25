@@ -1,0 +1,40 @@
+# вариант Б, п. 1: три новые задачи создаём и сразу завершаем
+$ for n in 1 2 3; do id=3b000000-0000-0000-0000-00000000000$n; curl -s --noproxy '*' -H 'Authorization: Bearer alpha-secret' -H "Idempotency-Key: orlova-b-create-$n" -H 'Content-Type: application/json' --data "{\"task_id\":\"$id\",\"project_id\":\"11000000-0000-0000-0000-000000000001\",\"title\":\"Вариант Б $n\"}" http://127.0.0.1:28071/tasks; echo; curl -s --noproxy '*' -H 'Authorization: Bearer alpha-secret' -H "Idempotency-Key: orlova-b-done-$n" -H 'Content-Type: application/json' --data '{"expected_version":1}' http://127.0.0.1:28071/tasks/$id/complete; echo; done
+{"task_id":"3b000000-0000-0000-0000-000000000001","status":"open","version":1}
+
+{"task_id":"3b000000-0000-0000-0000-000000000001","status":"done","version":2}
+
+{"task_id":"3b000000-0000-0000-0000-000000000002","status":"open","version":1}
+
+{"task_id":"3b000000-0000-0000-0000-000000000002","status":"done","version":2}
+
+{"task_id":"3b000000-0000-0000-0000-000000000003","status":"open","version":1}
+
+{"task_id":"3b000000-0000-0000-0000-000000000003","status":"done","version":2}
+
+
+$ sleep 2; curl -s --noproxy '*' -H 'Authorization: Bearer alpha-secret' 'http://127.0.0.1:28072/projects/11000000-0000-0000-0000-000000000001/tasks?status=done&limit=2' | jq -c '{ids: [.tasks[].task_id], next_after}'
+{"ids":["30000000-0000-0000-0000-000000000001","3b000000-0000-0000-0000-000000000001"],"next_after":"3b000000-0000-0000-0000-000000000001"}
+
+$ curl -s --noproxy '*' -H 'Authorization: Bearer alpha-secret' 'http://127.0.0.1:28072/projects/11000000-0000-0000-0000-000000000001/tasks?status=done&limit=2&after=3b000000-0000-0000-0000-000000000001' | jq -c '{ids: [.tasks[].task_id], next_after}'
+{"ids":["3b000000-0000-0000-0000-000000000002","3b000000-0000-0000-0000-000000000003"],"next_after":"3b000000-0000-0000-0000-000000000003"}
+
+$ curl -s --noproxy '*' -H 'Authorization: Bearer alpha-secret' 'http://127.0.0.1:28072/projects/11000000-0000-0000-0000-000000000001/tasks?status=done&limit=2&after=3b000000-0000-0000-0000-000000000003' | jq -c '{ids: [.tasks[].task_id], next_after}'
+{"ids":[],"next_after":null}
+
+# вариант Б, п. 2: сводка до и после закрытия последних открытых задач
+$ curl -s --noproxy '*' -H 'Authorization: Bearer alpha-secret' http://127.0.0.1:28072/projects/11000000-0000-0000-0000-000000000001/summary
+{"open":2,"done":4,"has_open":true}
+
+$ for id in 30000000-0000-0000-0000-000000000002 30000000-0000-0000-0000-000000000003; do curl -s --noproxy '*' -H 'Authorization: Bearer alpha-secret' -H "Idempotency-Key: orlova-b-close-$id" -H 'Content-Type: application/json' --data '{"expected_version":1}' http://127.0.0.1:28071/tasks/$id/complete; echo; done
+{"task_id":"30000000-0000-0000-0000-000000000002","status":"done","version":2}
+
+{"task_id":"30000000-0000-0000-0000-000000000003","status":"done","version":2}
+
+
+$ sleep 2; curl -s --noproxy '*' -H 'Authorization: Bearer alpha-secret' http://127.0.0.1:28072/projects/11000000-0000-0000-0000-000000000001/summary
+{"open":0,"done":6,"has_open":false}
+
+$ curl -s --noproxy '*' -H 'Authorization: Bearer beta-secret' http://127.0.0.1:28072/projects/11000000-0000-0000-0000-000000000001/summary
+{"open":0,"done":0,"has_open":false}
+

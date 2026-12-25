@@ -1,0 +1,8 @@
+$ cd services/shelf && go test -count=1 -v -run TestRoutingErrors ./internal/commandhttp/ 2>&1 | grep -v "^=== RUN"
+    handler_test.go:54: tenant 0c…: unknown tenant placement                    → 403 {"code":"tenant_not_placed"} Retry-After=""
+    handler_test.go:54: route epoch=1 shard epoch=1 writable=false: stale or fenced tenant route → 503 {"code":"tenant_moving"} Retry-After="1"
+    handler_test.go:54: route epoch=1 shard epoch=2 writable=true: stale or fenced tenant route → 503 {"code":"tenant_moving"} Retry-After="1"
+    handler_test.go:54: topology is not loaded                                  → 503 {"code":"tenant_moving"} Retry-After="1"
+--- PASS: TestRoutingErrors (0.00s)
+PASS
+ok  	plenka/shelf/internal/commandhttp	0.011s

@@ -1,0 +1,34 @@
+# PROJECT=orlova-fix-shelf: копия томов стенда после шага 10, REVOKE шага 5 выполнен, владение не передано. 1) сервис прежней версии с прежним DSN:
+$ docker compose -p orlova-fix-shelf run --rm --no-deps -T -v ./bin/old:/old:ro shelf-command /old/shelf-command > old.log 2>&1 & sleep 8; docker compose -p orlova-fix-shelf ps -a --format '{{.Name}} {{.State}}' | grep run- ; grep -o 'shelf-command: .*\|"msg":"[^"]*"' old.log | head -n 5
+orlova-fix-shelf-shelf-command-run-5c66515eafc6 running
+"msg":"listening"
+"msg":"outbox relay"
+"msg":"outbox relay"
+"msg":"outbox relay"
+"msg":"outbox relay"
+
+$ docker compose -p orlova-fix-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -Atc "SELECT 'shelf_app INSERT shelf.items: ' || has_table_privilege('shelf_app', 'shelf.items', 'INSERT')"
+shelf_app INSERT shelf.items: true
+
+# 2) передаём владение прежней схемой (шаг 5, окончание):
+$ docker compose -p orlova-fix-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c 'ALTER SCHEMA shelf OWNER TO postgres' -c "DO \$\$ DECLARE t text; BEGIN FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'shelf' LOOP EXECUTE format('ALTER TABLE shelf.%I OWNER TO postgres', t); END LOOP; END \$\$" -c 'REVOKE ALL ON ALL TABLES IN SCHEMA shelf FROM shelf_owner, shelf_app' -c 'REVOKE ALL ON ALL SEQUENCES IN SCHEMA shelf FROM shelf_owner, shelf_app' -c 'GRANT USAGE ON SCHEMA shelf TO shelf_owner'
+ALTER SCHEMA
+DO
+REVOKE
+REVOKE
+GRANT
+
+$ docker compose -p orlova-fix-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -c "SELECT (SELECT nspowner::regrole FROM pg_namespace WHERE nspname = 'shelf') AS schema_owner, string_agg(DISTINCT tableowner, ',') AS table_owner, bool_or(has_table_privilege('shelf_app', 'shelf.' || tablename, 'INSERT')) AS app_insert, bool_or(has_table_privilege('shelf_owner', 'shelf.' || tablename, 'SELECT')) AS owner_select FROM pg_tables WHERE schemaname = 'shelf'"
+ schema_owner | table_owner | app_insert | owner_select 
+--------------+-------------+------------+--------------
+ postgres     | postgres    | f          | f
+(1 row)
+
+
+# 3) снова сервис прежней версии:
+$ docker compose -p orlova-fix-shelf run --rm --no-deps -T -v ./bin/old:/old:ro shelf-command /old/shelf-command > old.log 2>&1 & sleep 8; docker compose -p orlova-fix-shelf ps -a --format '{{.Name}} {{.State}}' | grep run- ; grep -o 'shelf-command: .*\|"msg":"[^"]*"' old.log | head -n 5
+shelf-command: ERROR: permission denied for schema shelf (SQLSTATE 42501)
+
+$ docker compose -p orlova-fix-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -Atc "SELECT 'shelf_app INSERT shelf.items: ' || has_table_privilege('shelf_app', 'shelf.items', 'INSERT')"
+shelf_app INSERT shelf.items: false
+

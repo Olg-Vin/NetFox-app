@@ -1,0 +1,10 @@
+$ cd services/shelf && go vet ./... && go test -race -count=1 ./... 2>&1 | grep -v 'no test files'
+ok  	plenka/shelf	4.926s
+ok  	plenka/shelf/internal/command	1.017s
+ok  	plenka/shelf/internal/commandhttp	1.016s
+ok  	plenka/shelf/internal/query	1.017s
+ok  	plenka/shelf/internal/queryhttp	1.020s
+ok  	plenka/shelf/internal/sharding	5.193s
+
+$ cd tools && go test -count=1 ./archtest/
+ok  	plenka/tools/archtest	0.014s

@@ -1,0 +1,51 @@
+# вариант А на том же стенде: order-query из текущего кода (с Cache-Control: no-store)
+$ ./build-bin.sh && docker compose up -d --force-recreate --wait order-query 2>&1 | tail -n 1; curl -s --noproxy '*' -i http://127.0.0.1:28292/healthz | head -n 1
+ Container orlova-fix-ofcqrs-query-db-1 Healthy 
+HTTP/1.1 200 OK
+
+$ curl -s --noproxy '*' --max-time 5 -i -H 'Content-Type: application/json' -H 'Idempotency-Key: create-cqrs-02' -d '{"id":"ord-cqrs-02","lines":[{"sku":"FILM-NOSFERATU","quantity":1,"unit_cents":19900}]}' http://127.0.0.1:28291/v1/orders | grep -v '^Date\|^Content-Length'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"id":"ord-cqrs-02","version":1,"status":"PENDING"}
+
+$ sleep 1; curl -s --noproxy '*' --max-time 5 -i 'http://127.0.0.1:28292/v1/orders/ord-cqrs-02?min_version=1' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"id":"ord-cqrs-02","version":1,"status":"PENDING","total_cents":19900,"item_count":1}
+
+$ docker compose stop kafka 2>&1 | tail -n 1; docker compose ps --format '{{.Service}} {{.State}}'
+ Container orlova-fix-ofcqrs-kafka-1 Stopped 
+command-db running
+order-command running
+order-query running
+query-db running
+
+$ curl -s --noproxy '*' --max-time 5 -i -H 'Content-Type: application/json' -H 'Idempotency-Key: cancel-cqrs-02' -d '{"expected_version":1}' http://127.0.0.1:28291/v1/orders/ord-cqrs-02/cancel | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"id":"ord-cqrs-02","version":2,"status":"CANCELLED"}
+
+$ curl -s --noproxy '*' --max-time 5 -i 'http://127.0.0.1:28292/v1/orders/ord-cqrs-02?min_version=2' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 409 Conflict
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Retry-After: 1
+
+{"code":"projection_not_ready","current_version":1,"required_version":2}
+
+$ docker compose up -d --wait kafka 2>&1 | tail -n 1; date +%T
+ Container orlova-fix-ofcqrs-kafka-1 Healthy 
+09:01:12
+
+$ for i in $(seq 35); do s=$(curl -s --noproxy '*' -o /dev/null -w '%{http_code}' 'http://127.0.0.1:28292/v1/orders/ord-cqrs-02?min_version=2'); echo "$(date +%T) $s"; [ "$s" = 200 ] && break; sleep 1; done
+09:01:12 200
+
+$ curl -s --noproxy '*' --max-time 5 -i 'http://127.0.0.1:28292/v1/orders/ord-cqrs-02?min_version=2' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"id":"ord-cqrs-02","version":2,"status":"CANCELLED","total_cents":19900,"item_count":1}
+

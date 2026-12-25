@@ -1,0 +1,21 @@
+# labs/teamboard-cqrs как выдан + compose.orlova.yaml; CQRS_SUBNET=10.205.9.0/28 (своя подсеть)
+$ ./build-bin.sh && docker compose -p orlova-fix-teamboard -f compose.yaml -f compose.orlova.yaml up -d --wait command-db query-db redpanda 2>&1 | tail -n 3
+ Container orlova-fix-teamboard-query-db-1 Healthy 
+ Container orlova-fix-teamboard-redpanda-1 Healthy 
+ Container orlova-fix-teamboard-command-db-1 Healthy 
+
+$ docker compose -p orlova-fix-teamboard -f compose.yaml -f compose.orlova.yaml run --rm topic-init 2>&1 | tail -n 2
+TOPIC                 STATUS
+rhd07.task-events.v1  OK
+
+$ docker compose -p orlova-fix-teamboard -f compose.yaml -f compose.orlova.yaml up -d --no-build --wait command-service query-service 2>&1 | tail -n 2
+ Container orlova-fix-teamboard-query-service-1 Healthy 
+ Container orlova-fix-teamboard-command-db-1 Healthy 
+
+$ docker compose -p orlova-fix-teamboard -f compose.yaml -f compose.orlova.yaml ps --format '{{.Service}} {{.Status}} {{.Ports}}'
+command-db Up 7 seconds (healthy) 127.0.0.1:25471->5432/tcp
+command-service Up 1 second 127.0.0.1:28071->8080/tcp
+query-db Up 7 seconds (healthy) 127.0.0.1:25472->5432/tcp
+query-service Up 1 second 127.0.0.1:28072->8080/tcp
+redpanda Up 8 seconds (healthy) 8081-8082/tcp, 9644/tcp, 127.0.0.1:29072->9092/tcp
+

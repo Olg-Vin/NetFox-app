@@ -1,0 +1,16 @@
+# go vet, тесты и интеграционные проверки на том же стенде (GOWORK=off)
+$ GOWORK=off go vet ./...
+
+$ GOWORK=off go test -race -count=1 ./... 2>&1 | grep -v 'no test files'
+ok  	example.com/orderflow/internal/command	1.014s
+ok  	example.com/orderflow/internal/commandhttp	1.029s
+ok  	example.com/orderflow/internal/order	1.033s
+ok  	example.com/orderflow/internal/projection	1.021s
+ok  	example.com/orderflow/internal/query	1.019s
+ok  	example.com/orderflow/internal/queryhttp	1.014s
+
+$ docker compose run --rm checks 2>&1 | grep -E '^(=== RUN|--- |PASS|FAIL|ok)'
+=== RUN   TestTransactionalContracts
+--- PASS: TestTransactionalContracts (0.06s)
+PASS
+

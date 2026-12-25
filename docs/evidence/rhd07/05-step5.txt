@@ -1,0 +1,52 @@
+$ docker compose -p orlova-shelf stop shelf-command 2>&1 | tail -n 1
+ Container orlova-shelf-shelf-command-1 Stopped 
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -c "\copy (SELECT * FROM shelf.shelves WHERE tenant_id='0a000000-0000-4000-8000-000000000001') TO STDOUT WITH (FORMAT csv)" | docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-a psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c "\copy shelf.shelves FROM STDIN WITH (FORMAT csv)"
+COPY 4
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -c "\copy (SELECT * FROM shelf.items WHERE tenant_id='0a000000-0000-4000-8000-000000000001') TO STDOUT WITH (FORMAT csv)" | docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-a psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c "\copy shelf.items FROM STDIN WITH (FORMAT csv)"
+COPY 12
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -c "\copy (SELECT * FROM shelf.command_requests WHERE tenant_id='0a000000-0000-4000-8000-000000000001') TO STDOUT WITH (FORMAT csv)" | docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-a psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c "\copy shelf.command_requests FROM STDIN WITH (FORMAT csv)"
+COPY 22
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -c "\copy (SELECT * FROM shelf.outbox WHERE tenant_id='0a000000-0000-4000-8000-000000000001') TO STDOUT WITH (FORMAT csv)" | docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-a psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c "\copy shelf.outbox FROM STDIN WITH (FORMAT csv)"
+COPY 18
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -c "\copy (SELECT * FROM shelf.shelves WHERE tenant_id='0b000000-0000-4000-8000-000000000002') TO STDOUT WITH (FORMAT csv)" | docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-b psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c "\copy shelf.shelves FROM STDIN WITH (FORMAT csv)"
+COPY 1
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -c "\copy (SELECT * FROM shelf.items WHERE tenant_id='0b000000-0000-4000-8000-000000000002') TO STDOUT WITH (FORMAT csv)" | docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-b psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c "\copy shelf.items FROM STDIN WITH (FORMAT csv)"
+COPY 1
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -c "\copy (SELECT * FROM shelf.command_requests WHERE tenant_id='0b000000-0000-4000-8000-000000000002') TO STDOUT WITH (FORMAT csv)" | docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-b psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c "\copy shelf.command_requests FROM STDIN WITH (FORMAT csv)"
+COPY 2
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -c "\copy (SELECT * FROM shelf.outbox WHERE tenant_id='0b000000-0000-4000-8000-000000000002') TO STDOUT WITH (FORMAT csv)" | docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-b psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c "\copy shelf.outbox FROM STDIN WITH (FORMAT csv)"
+COPY 1
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-a psql -U postgres -d shelfcmd -c "SELECT setval('shelf.outbox_seq_seq', (SELECT coalesce(max(seq), 1) FROM shelf.outbox))" -Atq
+18
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-b psql -U postgres -d shelfcmd -c "SELECT setval('shelf.outbox_seq_seq', (SELECT coalesce(max(seq), 1) FROM shelf.outbox))" -Atq
+19
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-a psql -U postgres -d shelfcmd -c "INSERT INTO shelf.tenant_fences VALUES ('0a000000-0000-4000-8000-000000000001', 1, true, clock_timestamp())"
+INSERT 0 1
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-b psql -U postgres -d shelfcmd -c "INSERT INTO shelf.tenant_fences VALUES ('0b000000-0000-4000-8000-000000000002', 1, true, clock_timestamp())"
+INSERT 0 1
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -Atc "SELECT 'command-db: shelves=' || (SELECT count(*) FROM shelf.shelves) || ' items=' || (SELECT count(*) FROM shelf.items) || ' requests=' || (SELECT count(*) FROM shelf.command_requests) || ' outbox=' || (SELECT count(*) FROM shelf.outbox)"
+command-db: shelves=5 items=13 requests=24 outbox=19
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-a psql -U postgres -d shelfcmd -Atc "SELECT 'shard-a: shelves=' || (SELECT count(*) FROM shelf.shelves) || ' items=' || (SELECT count(*) FROM shelf.items) || ' requests=' || (SELECT count(*) FROM shelf.command_requests) || ' outbox=' || (SELECT count(*) FROM shelf.outbox)"
+shard-a: shelves=4 items=12 requests=22 outbox=18
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-b psql -U postgres -d shelfcmd -Atc "SELECT 'shard-b: shelves=' || (SELECT count(*) FROM shelf.shelves) || ' items=' || (SELECT count(*) FROM shelf.items) || ' requests=' || (SELECT count(*) FROM shelf.command_requests) || ' outbox=' || (SELECT count(*) FROM shelf.outbox)"
+shard-b: shelves=1 items=1 requests=2 outbox=1
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c 'REVOKE INSERT, UPDATE, DELETE ON shelf.shelves, shelf.items, shelf.command_requests, shelf.outbox FROM shelf_app; REVOKE UPDATE, DELETE ON shelf.outbox FROM shelf_owner'
+REVOKE
+REVOKE
+

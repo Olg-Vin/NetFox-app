@@ -1,0 +1,50 @@
+# шаг 2: создание, повтор, карточка, завершение
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' -H 'Idempotency-Key: lab07-create' -H 'Content-Type: application/json' --data '{"task_id":"30000000-0000-0000-0000-000000000001","project_id":"11000000-0000-0000-0000-000000000001","title":"Подготовить отчёт"}' http://127.0.0.1:28071/tasks | grep -v '^Date\|^Content-Length'
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"task_id":"30000000-0000-0000-0000-000000000001","status":"open","version":1}
+
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' -H 'Idempotency-Key: lab07-create' -H 'Content-Type: application/json' --data '{"task_id":"30000000-0000-0000-0000-000000000001","project_id":"11000000-0000-0000-0000-000000000001","title":"Подготовить отчёт"}' http://127.0.0.1:28071/tasks | grep -v '^Date\|^Content-Length'
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"task_id":"30000000-0000-0000-0000-000000000001","status":"open","version":1}
+
+$ docker compose -p orlova-fix-teamboard -f compose.yaml -f compose.orlova.yaml exec -T command-db psql -U postgres -d commanddb -c 'SELECT id, title, status, version FROM tasks ORDER BY id;'
+                  id                  |       title       | status | version 
+--------------------------------------+-------------------+--------+---------
+ 30000000-0000-0000-0000-000000000001 | Подготовить отчёт | open   |       1
+(1 row)
+
+
+$ sleep 1; curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' http://127.0.0.1:28072/tasks/30000000-0000-0000-0000-000000000001 | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"tenant_id":"10000000-0000-0000-0000-000000000001","task_id":"30000000-0000-0000-0000-000000000001","project_id":"11000000-0000-0000-0000-000000000001","title":"Подготовить отчёт","status":"open","priority":3,"version":1}
+
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' -H 'Idempotency-Key: lab07-complete' -H 'Content-Type: application/json' --data '{"expected_version":1}' http://127.0.0.1:28071/tasks/30000000-0000-0000-0000-000000000001/complete | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"task_id":"30000000-0000-0000-0000-000000000001","status":"done","version":2}
+
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' -H 'Idempotency-Key: lab07-complete' -H 'Content-Type: application/json' --data '{"expected_version":1}' http://127.0.0.1:28071/tasks/30000000-0000-0000-0000-000000000001/complete | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"task_id":"30000000-0000-0000-0000-000000000001","status":"done","version":2}
+
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' -H 'Idempotency-Key: lab07-complete-2' -H 'Content-Type: application/json' --data '{"expected_version":1}' http://127.0.0.1:28071/tasks/30000000-0000-0000-0000-000000000001/complete | grep -v '^Date\|^Content-Length'
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error":"Conflict"}
+
+$ curl -s --noproxy '*' -i -H 'Authorization: Bearer alpha-secret' -H 'Idempotency-Key: lab07-create' -H 'Content-Type: application/json' --data '{"task_id":"30000000-0000-0000-0000-000000000001","project_id":"11000000-0000-0000-0000-000000000001","title":"Подготовить отчёт"}' http://127.0.0.1:28071/tasks | grep -v '^Date\|^Content-Length'
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"task_id":"30000000-0000-0000-0000-000000000001","status":"open","version":1}
+

@@ -1,0 +1,6 @@
+$ cd tools && go test -count=1 -v ./archtest/ 2>&1 | grep -v '^=== RUN'
+--- PASS: TestServicesAreIsolated (0.00s)
+--- PASS: TestShelfReadAndWriteAreSeparate (0.00s)
+PASS
+ok  	plenka/tools/archtest	0.006s
+

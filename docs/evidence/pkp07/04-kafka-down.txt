@@ -1,0 +1,60 @@
+$ docker compose logs -f -t order-command > order-command.log 2>&1 & echo $! > /tmp/orlova-ofcmd-logs.pid; sleep 1; date +%T
+09:00:22
+
+$ docker compose stop kafka 2>&1 | tail -n 1; date +%T; docker compose ps --format '{{.Service}} {{.State}}'
+ Container orlova-fix-ofcqrs-kafka-1 Stopped 
+09:00:23
+command-db running
+order-command running
+order-query running
+query-db running
+
+$ curl -s --noproxy '*' --max-time 5 -i -H 'Content-Type: application/json' -H 'Idempotency-Key: cancel-cqrs-01' -d '{"expected_version":1}' http://127.0.0.1:28291/v1/orders/ord-cqrs-01/cancel | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"id":"ord-cqrs-01","version":2,"status":"CANCELLED"}
+
+$ curl -s --noproxy '*' --max-time 5 -i -H 'Content-Type: application/json' -H 'Idempotency-Key: create-cqrs-03' -d '{"id":"ord-cqrs-03","lines":[{"sku":"BOOK-SQL","quantity":1,"unit_cents":3100}]}' http://127.0.0.1:28291/v1/orders | grep -v '^Date\|^Content-Length'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"id":"ord-cqrs-03","version":1,"status":"PENDING"}
+
+$ curl -s --noproxy '*' --max-time 5 -i http://127.0.0.1:28292/v1/orders/ord-cqrs-01 | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"id":"ord-cqrs-01","version":1,"status":"PENDING","total_cents":5000,"item_count":2}
+
+$ curl -s --noproxy '*' --max-time 5 -i 'http://127.0.0.1:28292/v1/orders/ord-cqrs-01?min_version=2' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+Retry-After: 1
+
+{"code":"projection_not_ready","current_version":1,"required_version":2}
+
+$ sleep 15; date +%T; docker compose up -d --wait kafka 2>&1 | tail -n 1; date +%T
+09:00:38
+ Container orlova-fix-ofcqrs-kafka-1 Healthy 
+09:00:42
+
+$ for i in $(seq 35); do s=$(curl -s --noproxy '*' -o /dev/null -w '%{http_code}' 'http://127.0.0.1:28292/v1/orders/ord-cqrs-01?min_version=2'); echo "$(date +%T) $s"; [ "$s" = 200 ] && break; sleep 1; done
+09:00:42 409
+09:00:43 200
+
+$ sleep 3; kill $(cat /tmp/orlova-ofcmd-logs.pid); cut -c1-150 order-command.log
+order-command-1  | 2026-12-14T09:00:39.290583346Z 2026/12/14 09:00:39 WARN relay retry error="timeout: context already done: context deadline exceeded
+
+$ curl -s --noproxy '*' --max-time 5 -i 'http://127.0.0.1:28292/v1/orders/ord-cqrs-01?min_version=2' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"id":"ord-cqrs-01","version":2,"status":"CANCELLED","total_cents":5000,"item_count":2}
+
+$ curl -s --noproxy '*' --max-time 5 -i 'http://127.0.0.1:28292/v1/orders/ord-cqrs-03?min_version=1' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"id":"ord-cqrs-03","version":1,"status":"PENDING","total_cents":3100,"item_count":1}
+

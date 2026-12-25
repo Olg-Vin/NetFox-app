@@ -1,0 +1,33 @@
+$ docker compose stop shelf-command command-db 2>&1 | tail -n 2; docker compose ps --format '{{.Service}} {{.State}}'
+ Container orlova-fix-shelf7-command-db-1 Stopping 
+ Container orlova-fix-shelf7-command-db-1 Stopped 
+kafka running
+query-db running
+shelf-query running
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i http://127.0.0.1:28082/v1/items/34000000-0000-4000-8000-000000000001 | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"item_id":"34000000-0000-4000-8000-000000000001","shelf_id":"14000000-0000-4000-8000-000000000007","title_id":"7e57f11a-0000-4000-8000-000000000301","title_name":"Малыш","status":"watched","priority":1,"version":2}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i 'http://127.0.0.1:28082/v1/shelves/14000000-0000-4000-8000-000000000007/items?limit=1' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"items":[{"item_id":"34000000-0000-4000-8000-000000000001","shelf_id":"14000000-0000-4000-8000-000000000007","title_id":"7e57f11a-0000-4000-8000-000000000301","title_name":"Малыш","status":"watched","priority":1,"version":2}],"projection":"v1"}
+
+$ docker compose up -d --wait command-db shelf-command 2>&1 | tail -n 1; docker compose ps --format '{{.Service}} {{.State}}'
+ Container orlova-fix-shelf7-shelf-command-1 Healthy 
+command-db running
+kafka running
+query-db running
+shelf-command running
+shelf-query running
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab07-add-1' --data '{"item_id":"34000000-0000-4000-8000-000000000001","title_id":"7e57f11a-0000-4000-8000-000000000301","title_name":"Малыш","priority":1}' http://127.0.0.1:28081/v1/shelves/14000000-0000-4000-8000-000000000007/items | grep -v '^Date\|^Content-Length'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"id":"34000000-0000-4000-8000-000000000001","status":"planned","version":1}
+

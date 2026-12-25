@@ -1,0 +1,19 @@
+# вариант А: что изменено относительно проекта как выдан (c7dceab) и тесты
+$ git diff --stat c7dceab -- internal ':!.gitignore'
+ labs/orderflow-cqrs/internal/query/service_test.go     | 6 +++++-
+ labs/orderflow-cqrs/internal/queryhttp/handler.go      | 4 ++++
+ labs/orderflow-cqrs/internal/queryhttp/handler_test.go | 6 ++++++
+ 3 files changed, 15 insertions(+), 1 deletion(-)
+
+$ GOWORK=off go test -race -count=1 -v -run 'TestMinimumVersion|TestHTTP' ./internal/query ./internal/queryhttp 2>&1 | grep -E '^(--- |ok)|ahead-of-min|min_version=2'
+=== RUN   TestMinimumVersion/ahead-of-min
+--- PASS: TestMinimumVersion (0.00s)
+    --- PASS: TestMinimumVersion/ahead-of-min (0.00s)
+ok  	example.com/orderflow/internal/query	1.016s
+=== RUN   TestHTTP//v1/orders/id?min_version=2
+=== RUN   TestHTTP//v1/orders/id?min_version=1&min_version=2
+--- PASS: TestHTTP (0.00s)
+    --- PASS: TestHTTP//v1/orders/id?min_version=2 (0.00s)
+    --- PASS: TestHTTP//v1/orders/id?min_version=1&min_version=2 (0.00s)
+ok  	example.com/orderflow/internal/queryhttp	1.033s
+

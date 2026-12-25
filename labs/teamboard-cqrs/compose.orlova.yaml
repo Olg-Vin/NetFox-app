@@ -1,0 +1,25 @@
+# Стенд Орловой О. А. для РХД-06: compose.yaml преподавателя плюс этот файл.
+# Отличия: сервисы запускаются готовыми бинарниками в alpine (build-bin.sh), а не
+# сборкой образа с Go внутри; порты на хосте свои (на машине идёт второй стенд,
+# 59072 занят): 28071/28072 вместо 58071/58072, базы 25471/25472, брокер 29072.
+# Базы, брокер, роли и миграции — как у преподавателя. Имя проекта и подсеть:
+#   CQRS_SUBNET=10.205.9.0/28 docker compose -p orlova-fix-teamboard \
+#     -f compose.yaml -f compose.orlova.yaml up -d --no-build ...
+services:
+  command-db:
+    ports: !override ["127.0.0.1:25471:5432"]
+  query-db:
+    ports: !override ["127.0.0.1:25472:5432"]
+  redpanda:
+    ports: !override ["127.0.0.1:29072:9092"]
+    command: !override [redpanda, start, --mode=dev-container, --smp=1, --memory=512M, --default-log-level=warn, "--kafka-addr=internal://0.0.0.0:29092,external://0.0.0.0:9092", "--advertise-kafka-addr=internal://redpanda:29092,external://localhost:29072"]
+  command-service:
+    image: alpine:3.20
+    entrypoint: ["/app/command-server"]
+    volumes: ["./bin:/app:ro"]
+    ports: !override ["127.0.0.1:28071:8080"]
+  query-service:
+    image: alpine:3.20
+    entrypoint: ["/app/query-server"]
+    volumes: ["./bin:/app:ro"]
+    ports: !override ["127.0.0.1:28072:8080"]

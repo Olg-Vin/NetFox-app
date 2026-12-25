@@ -1,0 +1,39 @@
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -H Content-Type:application/json -H 'Idempotency-Key: lab06-b-shelf' --data '{"shelf_id":"12000000-0000-4000-8000-000000000002","name":"Вариант Б: досмотреть до конца года","max_planned":5}' http://127.0.0.1:28081/v1/shelves
+{"id":"12000000-0000-4000-8000-000000000002","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -H Content-Type:application/json -H 'Idempotency-Key: lab06-b-add-1' --data '{"item_id":"32000000-0000-4000-8000-000000000001","title_id":"7e57f11a-0000-4000-8000-000000000101","title_name":"Фильм 1"}' http://127.0.0.1:28081/v1/shelves/12000000-0000-4000-8000-000000000002/items
+{"id":"32000000-0000-4000-8000-000000000001","status":"planned","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -H Content-Type:application/json -H 'Idempotency-Key: lab06-b-add-2' --data '{"item_id":"32000000-0000-4000-8000-000000000002","title_id":"7e57f11a-0000-4000-8000-000000000102","title_name":"Фильм 2"}' http://127.0.0.1:28081/v1/shelves/12000000-0000-4000-8000-000000000002/items
+{"id":"32000000-0000-4000-8000-000000000002","status":"planned","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -H Content-Type:application/json -H 'Idempotency-Key: lab06-b-add-3' --data '{"item_id":"32000000-0000-4000-8000-000000000003","title_id":"7e57f11a-0000-4000-8000-000000000103","title_name":"Фильм 3"}' http://127.0.0.1:28081/v1/shelves/12000000-0000-4000-8000-000000000002/items
+{"id":"32000000-0000-4000-8000-000000000003","status":"planned","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -H Content-Type:application/json -H 'Idempotency-Key: lab06-b-add-4' --data '{"item_id":"32000000-0000-4000-8000-000000000004","title_id":"7e57f11a-0000-4000-8000-000000000104","title_name":"Фильм 4"}' http://127.0.0.1:28081/v1/shelves/12000000-0000-4000-8000-000000000002/items
+{"id":"32000000-0000-4000-8000-000000000004","status":"planned","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -H Content-Type:application/json -H 'Idempotency-Key: lab06-b-watch-1' --data '{"expected_version":1}' http://127.0.0.1:28081/v1/items/32000000-0000-4000-8000-000000000001/watched
+{"id":"32000000-0000-4000-8000-000000000001","status":"watched","version":2}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -H Content-Type:application/json -H 'Idempotency-Key: lab06-b-watch-2' --data '{"expected_version":1}' http://127.0.0.1:28081/v1/items/32000000-0000-4000-8000-000000000002/watched
+{"id":"32000000-0000-4000-8000-000000000002","status":"watched","version":2}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -H Content-Type:application/json -H 'Idempotency-Key: lab06-b-watch-3' --data '{"expected_version":1}' http://127.0.0.1:28081/v1/items/32000000-0000-4000-8000-000000000003/watched
+{"id":"32000000-0000-4000-8000-000000000003","status":"watched","version":2}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 'http://127.0.0.1:28082/v1/shelves/12000000-0000-4000-8000-000000000002/items?status=watched&limit=2' | python3 -c 'import json,sys; p=json.load(sys.stdin); print([i["item_id"] for i in p["items"]], "next_after="+p.get("next_after",""))'
+['32000000-0000-4000-8000-000000000001', '32000000-0000-4000-8000-000000000002'] next_after=32000000-0000-4000-8000-000000000002
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 'http://127.0.0.1:28082/v1/shelves/12000000-0000-4000-8000-000000000002/items?status=watched&limit=2&after=32000000-0000-4000-8000-000000000002' | python3 -c 'import json,sys; p=json.load(sys.stdin); print([i["item_id"] for i in p["items"]], "next_after="+p.get("next_after",""))'
+['32000000-0000-4000-8000-000000000003'] next_after=
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 http://127.0.0.1:28082/v1/shelves/12000000-0000-4000-8000-000000000002/summary
+{"planned":1,"watched":3,"has_open":true}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -H Content-Type:application/json -H 'Idempotency-Key: lab06-b-watch-4' --data '{"expected_version":1}' http://127.0.0.1:28081/v1/items/32000000-0000-4000-8000-000000000004/watched
+{"id":"32000000-0000-4000-8000-000000000004","status":"watched","version":2}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 http://127.0.0.1:28082/v1/shelves/12000000-0000-4000-8000-000000000002/summary
+{"planned":0,"watched":4,"has_open":false}
+

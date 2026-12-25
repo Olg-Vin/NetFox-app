@@ -1,0 +1,32 @@
+# COMPOSE_FILE=compose.orlova.yaml COMPOSE_PROJECT_NAME=orlova-fix-ofcqrs; один стенд на весь раздел
+$ ./build-bin.sh && ls bin
+checks.test
+order-command
+order-query
+
+# обязательная часть - order-query как выдан, без варианта А (коммит c7dceab)
+$ git worktree add -q /tmp/orlova-of-before c7dceab && (cd /tmp/orlova-of-before/labs/orderflow-cqrs && GOWORK=off CGO_ENABLED=0 go build -trimpath -o /tmp/orlova-of-before/order-query ./cmd/order-query) && cp /tmp/orlova-of-before/order-query bin/order-query && echo 'bin/order-query: c7dceab'
+bin/order-query: c7dceab
+
+$ docker compose up -d --wait command-db query-db kafka 2>&1 | tail -n 3
+ Container orlova-fix-ofcqrs-query-db-1 Healthy 
+ Container orlova-fix-ofcqrs-command-db-1 Healthy 
+ Container orlova-fix-ofcqrs-kafka-1 Healthy 
+
+$ docker compose run --rm topic-init 2>&1 | tail -n 2
+TOPIC            STATUS
+order.events.v1  OK
+
+$ docker compose up -d --wait order-command order-query 2>&1 | tail -n 2; docker compose ps --format '{{.Service}} {{.State}}'
+ Container orlova-fix-ofcqrs-order-command-1 Healthy 
+ Container orlova-fix-ofcqrs-query-db-1 Healthy 
+command-db running
+kafka running
+order-command running
+order-query running
+query-db running
+
+$ curl -s --noproxy '*' -i http://127.0.0.1:28291/healthz | head -n 1; curl -s --noproxy '*' -i http://127.0.0.1:28292/healthz | head -n 1
+HTTP/1.1 200 OK
+HTTP/1.1 200 OK
+

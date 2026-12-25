@@ -1,0 +1,16 @@
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T -e PGOPTIONS=--search_path=shelf shard-a psql -v ON_ERROR_STOP=1 -U shelf_owner -d shelfcmd < ../../services/shelf/migrations/shard/101_shard_local.sql
+CREATE TABLE
+CREATE TABLE
+DO
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-a psql -U postgres -d shelfcmd -c "INSERT INTO shelf.local_shard_identity(shard_id) VALUES ('shard-a')"
+INSERT 0 1
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T -e PGOPTIONS=--search_path=shelf shard-b psql -v ON_ERROR_STOP=1 -U shelf_owner -d shelfcmd < ../../services/shelf/migrations/shard/101_shard_local.sql
+CREATE TABLE
+CREATE TABLE
+DO
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T shard-b psql -U postgres -d shelfcmd -c "INSERT INTO shelf.local_shard_identity(shard_id) VALUES ('shard-b')"
+INSERT 0 1
+

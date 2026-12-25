@@ -1,0 +1,20 @@
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c 'CREATE SCHEMA routing AUTHORIZATION postgres; GRANT USAGE ON SCHEMA routing TO shelf_owner'
+CREATE SCHEMA
+GRANT
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T -e PGOPTIONS=--search_path=routing command-db psql -v ON_ERROR_STOP=1 -q -U postgres -d shelfcmd < ../../services/shelf/migrations/routing/001_routing.sql
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -c 'GRANT SELECT ON ALL TABLES IN SCHEMA routing TO shelf_owner'
+GRANT
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -v ON_ERROR_STOP=1 -U postgres -d shelfcmd -c "INSERT INTO routing.tenant_placements(tenant_id, bucket_id) SELECT DISTINCT tenant_id, get_byte(sha256(uuid_send(tenant_id)), 7) % 128 FROM shelf.shelves ON CONFLICT DO NOTHING"
+INSERT 0 2
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml exec -T command-db psql -U postgres -d shelfcmd -c "SELECT p.tenant_id, p.bucket_id, coalesce(p.dedicated_shard_id, b.shard_id) AS shard_id, p.epoch FROM routing.tenant_placements p JOIN routing.bucket_placements b USING (bucket_id) ORDER BY p.tenant_id"
+              tenant_id               | bucket_id | shard_id | epoch 
+--------------------------------------+-----------+----------+-------
+ 0a000000-0000-4000-8000-000000000001 |        42 | shard-a  |     1
+ 0b000000-0000-4000-8000-000000000002 |       112 | shard-b  |     1
+(2 rows)
+
+

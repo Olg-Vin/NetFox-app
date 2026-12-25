@@ -1,0 +1,21 @@
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 http://127.0.0.1:28082/v1/items/30000000-0000-4000-8000-000000000001
+{"item_id":"30000000-0000-4000-8000-000000000001","shelf_id":"11000000-0000-4000-8000-000000000001","title_id":"7e57f11a-0000-4000-8000-000000000001","title_name":"Носферату, симфония ужаса","status":"watched","priority":1,"version":2}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 'http://127.0.0.1:28082/v1/shelves/11000000-0000-4000-8000-000000000001/items?status=watched&limit=1'
+{"items":[{"item_id":"30000000-0000-4000-8000-000000000001","shelf_id":"11000000-0000-4000-8000-000000000001","title_id":"7e57f11a-0000-4000-8000-000000000001","title_name":"Носферату, симфония ужаса","status":"watched","priority":1,"version":2}],"projection":"v1"}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -H Content-Type:application/json -H 'Idempotency-Key: lab06-create-2' --data-binary @requests/add-item-2.json http://127.0.0.1:28081/v1/shelves/11000000-0000-4000-8000-000000000001/items
+{"id":"30000000-0000-4000-8000-000000000002","status":"planned","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -H Content-Type:application/json -H 'Idempotency-Key: lab06-create-3' --data-binary @requests/add-item-3.json http://127.0.0.1:28081/v1/shelves/11000000-0000-4000-8000-000000000001/items
+{"id":"30000000-0000-4000-8000-000000000003","status":"planned","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 'http://127.0.0.1:28082/v1/shelves/11000000-0000-4000-8000-000000000001/items?status=planned&limit=1'
+{"items":[{"item_id":"30000000-0000-4000-8000-000000000002","shelf_id":"11000000-0000-4000-8000-000000000001","title_id":"7e57f11a-0000-4000-8000-000000000002","title_name":"Метрополис","status":"planned","priority":2,"version":1}],"next_after":"30000000-0000-4000-8000-000000000002","projection":"v1"}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 'http://127.0.0.1:28082/v1/shelves/11000000-0000-4000-8000-000000000001/items?status=planned&limit=1&after=30000000-0000-4000-8000-000000000002'
+{"items":[{"item_id":"30000000-0000-4000-8000-000000000003","shelf_id":"11000000-0000-4000-8000-000000000001","title_id":"7e57f11a-0000-4000-8000-000000000003","title_name":"Генерал","status":"planned","priority":3,"version":1}],"projection":"v1"}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 http://127.0.0.1:28082/v1/shelves/11000000-0000-4000-8000-000000000001/summary
+{"planned":2,"watched":1,"has_open":true}
+

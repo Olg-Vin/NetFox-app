@@ -1,0 +1,16 @@
+$ cd services/shelf && go test -race -count=1 -v -run Shard . 2>&1 | grep -v '^=== RUN'
+    sharding_test.go:134: Аня   bucket=42  route=shard-a observed=shard-a
+    sharding_test.go:134: Борис bucket=112 route=shard-b observed=shard-b
+    sharding_test.go:134: Вера  bucket=13  route=shard-a observed=shard-a
+--- PASS: TestShardPhysicalPlacement (1.16s)
+    sharding_test.go:156: Аня кладёт фильм на полку Бориса: not found
+    sharding_test.go:166: прямая вставка на shard-a со ссылкой на полку Бориса: ERROR: insert or update on table "items" violates foreign key constraint "items_shelf_fk" (SQLSTATE 23503)
+--- PASS: TestShardForeignShelfRejected (1.04s)
+    sharding_test.go:201: запись закрыта: route epoch=1 shard epoch=1 writable=false: stale or fenced tenant route
+    sharding_test.go:201: эпоха 2, маршрут с эпохой 1: route epoch=1 shard epoch=2 writable=true: stale or fenced tenant route
+--- PASS: TestShardFenceRejectsStaleRoute (1.14s)
+    sharding_test.go:245: взято 1 событий, неотправленные остались у: [0c000000-0000-4000-8000-000000000003]
+--- PASS: TestShardRelayRespectsFences (0.93s)
+PASS
+ok  	plenka/shelf	5.292s
+

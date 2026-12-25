@@ -1,0 +1,31 @@
+$ curl -s --noproxy '*' --max-time 5 -i -H 'Content-Type: application/json' -H 'Idempotency-Key: create-cqrs-01' -d '{"id":"ord-cqrs-01","lines":[{"sku":"BOOK-GO","quantity":2,"unit_cents":2500}]}' http://127.0.0.1:28291/v1/orders | grep -v '^Date\|^Content-Length'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"id":"ord-cqrs-01","version":1,"status":"PENDING"}
+
+$ curl -s --noproxy '*' --max-time 5 -i 'http://127.0.0.1:28292/v1/orders/ord-cqrs-01?min_version=1' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+Retry-After: 1
+
+{"code":"projection_not_ready","current_version":0,"required_version":1}
+
+$ sleep 1; curl -s --noproxy '*' --max-time 5 -i 'http://127.0.0.1:28292/v1/orders/ord-cqrs-01?min_version=1' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"id":"ord-cqrs-01","version":1,"status":"PENDING","total_cents":5000,"item_count":2}
+
+$ curl -s --noproxy '*' --max-time 5 -i -H 'Content-Type: application/json' -H 'Idempotency-Key: create-cqrs-01' -d '{"id":"ord-cqrs-01","lines":[{"sku":"BOOK-GO","quantity":2,"unit_cents":2500}]}' http://127.0.0.1:28291/v1/orders | grep -v '^Date\|^Content-Length'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"id":"ord-cqrs-01","version":1,"status":"PENDING"}
+
+$ curl -s --noproxy '*' --max-time 5 -i -H 'Content-Type: application/json' -H 'Idempotency-Key: create-cqrs-01' -d '{"id":"ord-cqrs-01","lines":[{"sku":"BOOK-GO","quantity":3,"unit_cents":2500}]}' http://127.0.0.1:28291/v1/orders | grep -v '^Date\|^Content-Length'
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{"code":"command_conflict"}
+

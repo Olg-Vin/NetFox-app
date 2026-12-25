@@ -1,0 +1,9 @@
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml up -d --wait shard-a shard-b 2>&1 | tail -n 2
+ Container orlova-shelf-shard-b-1 Healthy 
+ Container orlova-shelf-shard-a-1 Healthy 
+
+$ docker compose -p orlova-shelf -f compose.yaml -f compose.shards.yaml ps --format '{{.Service}} {{.Status}}' shard-a shard-b command-db
+command-db Up 19 minutes (healthy)
+shard-a Up 2 seconds (healthy)
+shard-b Up 2 seconds (healthy)
+

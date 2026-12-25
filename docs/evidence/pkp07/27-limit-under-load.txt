@@ -1,0 +1,44 @@
+# тест лимита под нагрузкой: полный go test -race ./... модуля shelf параллельно с 4 прогонами теста лимита, 3 раза
+$ cd services/shelf && for r in 1 2 3; do (go test -race -count=1 ./... 2>&1 | grep -v "no test files" | sed "s/^/[all $r] /") & (go test -race -count=4 -v -run TestPlannedLimitUnderConcurrency . 2>&1 | grep -E "^--- |принято" | sed "s/^/[limit $r] /") & wait; done
+[limit 1]     shelf_test.go:189: принято 5, отказ planned_limit 5, занято (ErrBusy) 0, прочие 0, повторов транзакции 23
+[limit 1] --- PASS: TestPlannedLimitUnderConcurrency (1.25s)
+[limit 1]     shelf_test.go:189: принято 5, отказ planned_limit 2, занято (ErrBusy) 3, прочие 0, повторов транзакции 29
+[limit 1] --- PASS: TestPlannedLimitUnderConcurrency (1.36s)
+[limit 1]     shelf_test.go:189: принято 5, отказ planned_limit 0, занято (ErrBusy) 5, прочие 0, повторов транзакции 35
+[limit 1] --- PASS: TestPlannedLimitUnderConcurrency (1.27s)
+[limit 1]     shelf_test.go:189: принято 5, отказ planned_limit 5, занято (ErrBusy) 0, прочие 0, повторов транзакции 20
+[limit 1] --- PASS: TestPlannedLimitUnderConcurrency (1.06s)
+[all 1] ok  	plenka/shelf	11.387s
+[all 1] ok  	plenka/shelf/internal/command	1.052s
+[all 1] ok  	plenka/shelf/internal/commandhttp	1.040s
+[all 1] ok  	plenka/shelf/internal/query	1.027s
+[all 1] ok  	plenka/shelf/internal/queryhttp	1.032s
+[all 1] ok  	plenka/shelf/internal/sharding	4.889s
+[limit 2]     shelf_test.go:189: принято 5, отказ planned_limit 5, занято (ErrBusy) 0, прочие 0, повторов транзакции 28
+[limit 2] --- PASS: TestPlannedLimitUnderConcurrency (1.36s)
+[limit 2]     shelf_test.go:189: принято 5, отказ planned_limit 5, занято (ErrBusy) 0, прочие 0, повторов транзакции 23
+[limit 2] --- PASS: TestPlannedLimitUnderConcurrency (1.00s)
+[limit 2]     shelf_test.go:189: принято 5, отказ planned_limit 5, занято (ErrBusy) 0, прочие 0, повторов транзакции 22
+[limit 2] --- PASS: TestPlannedLimitUnderConcurrency (0.83s)
+[limit 2]     shelf_test.go:189: принято 5, отказ planned_limit 5, занято (ErrBusy) 0, прочие 0, повторов транзакции 21
+[limit 2] --- PASS: TestPlannedLimitUnderConcurrency (0.90s)
+[all 2] ok  	plenka/shelf	11.498s
+[all 2] ok  	plenka/shelf/internal/command	1.022s
+[all 2] ok  	plenka/shelf/internal/commandhttp	1.020s
+[all 2] ok  	plenka/shelf/internal/query	1.021s
+[all 2] ok  	plenka/shelf/internal/queryhttp	1.039s
+[all 2] ok  	plenka/shelf/internal/sharding	5.898s
+[limit 3]     shelf_test.go:189: принято 5, отказ planned_limit 5, занято (ErrBusy) 0, прочие 0, повторов транзакции 20
+[limit 3] --- PASS: TestPlannedLimitUnderConcurrency (0.89s)
+[limit 3]     shelf_test.go:189: принято 5, отказ planned_limit 5, занято (ErrBusy) 0, прочие 0, повторов транзакции 20
+[limit 3] --- PASS: TestPlannedLimitUnderConcurrency (0.77s)
+[limit 3]     shelf_test.go:189: принято 5, отказ planned_limit 5, занято (ErrBusy) 0, прочие 0, повторов транзакции 28
+[limit 3] --- PASS: TestPlannedLimitUnderConcurrency (0.94s)
+[limit 3]     shelf_test.go:189: принято 5, отказ planned_limit 5, занято (ErrBusy) 0, прочие 0, повторов транзакции 26
+[limit 3] --- PASS: TestPlannedLimitUnderConcurrency (1.11s)
+[all 3] ok  	plenka/shelf	11.613s
+[all 3] ok  	plenka/shelf/internal/command	1.045s
+[all 3] ok  	plenka/shelf/internal/commandhttp	1.042s
+[all 3] ok  	plenka/shelf/internal/query	1.024s
+[all 3] ok  	plenka/shelf/internal/queryhttp	1.040s
+[all 3] ok  	plenka/shelf/internal/sharding	4.938s

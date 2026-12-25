@@ -1,0 +1,32 @@
+# deploy/shelf, COMPOSE_PROJECT_NAME=orlova-fix-shelf7 (стенд «Полок» из РХД-06, одна база команд)
+$ docker compose ps --format '{{.Service}} {{.State}}'
+command-db running
+kafka running
+query-db running
+shelf-command running
+shelf-query running
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab07-shelf' --data '{"shelf_id":"14000000-0000-4000-8000-000000000007","name":"Посмотреть с мамой","max_planned":5}' http://127.0.0.1:28081/v1/shelves | sed -n '1p;$p'
+HTTP/1.1 201 Created
+{"id":"14000000-0000-4000-8000-000000000007","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i -H Content-Type:application/json -H 'Idempotency-Key: lab07-add-1' --data '{"item_id":"34000000-0000-4000-8000-000000000001","title_id":"7e57f11a-0000-4000-8000-000000000301","title_name":"Малыш","priority":1}' http://127.0.0.1:28081/v1/shelves/14000000-0000-4000-8000-000000000007/items | grep -v '^Date\|^Content-Length'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"id":"34000000-0000-4000-8000-000000000001","status":"planned","version":1}
+
+$ ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i 'http://127.0.0.1:28082/v1/items/34000000-0000-4000-8000-000000000001?min_version=1' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 409 Conflict
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Retry-After: 1
+
+{"code":"projection_not_ready","current_version":0,"required_version":1}
+
+$ sleep 1; ../../scripts/pcurl.py 0a000000-0000-4000-8000-000000000001 -i 'http://127.0.0.1:28082/v1/items/34000000-0000-4000-8000-000000000001?min_version=1' | grep -v '^Date\|^Content-Length'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"item_id":"34000000-0000-4000-8000-000000000001","shelf_id":"14000000-0000-4000-8000-000000000007","title_id":"7e57f11a-0000-4000-8000-000000000301","title_name":"Малыш","status":"planned","priority":1,"version":1}
+

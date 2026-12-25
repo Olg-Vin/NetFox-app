@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:teamboard:rhd07:task-events:v1",
+  "type": "object",
+  "required": ["event_id", "event_type", "schema_version", "tenant_id", "aggregate_type", "aggregate_id", "aggregate_version", "occurred_at", "payload"],
+  "properties": {
+    "event_id": {"type": "string", "format": "uuid"},
+    "tenant_id": {"type": "string", "format": "uuid"},
+    "aggregate_id": {"type": "string", "format": "uuid"},
+    "aggregate_type": {"const": "task"},
+    "schema_version": {"const": 1},
+    "event_type": {"enum": ["task.created", "task.completed"]},
+    "aggregate_version": {"type": "integer", "minimum": 1},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "payload": {"type": "object"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"event_type": {"const": "task.created"}}},
+      "then": {"properties": {
+        "aggregate_version": {"const": 1},
+        "payload": {
+          "required": ["project_id", "title", "status"],
+          "properties": {
+            "project_id": {"type": "string", "format": "uuid"},
+            "title": {"type": "string", "minLength": 1, "maxLength": 200},
+            "status": {"const": "open"},
+            "priority": {"type": ["integer", "null"], "minimum": 1, "maximum": 5}
+          }
+        }
+      }}
+    },
+    {
+      "if": {"properties": {"event_type": {"const": "task.completed"}}},
+      "then": {"properties": {
+        "aggregate_version": {"minimum": 2},
+        "payload": {"required": ["status"], "properties": {"status": {"const": "done"}}}
+      }}
+    }
+  ]
+}

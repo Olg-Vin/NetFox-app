@@ -1,0 +1,79 @@
+# Стенд «Полок» (РХД-06, ПКП-7): две базы, брокер, сервис команд и сервис
+# запросов. Бинарники собираются заранее (make-bin.sh) и монтируются в
+# alpine — без сборки образа с Go внутри.
+#   ./make-bin.sh && docker compose -p orlova-shelf up -d --wait
+name: orlova-shelf
+x-pg: &pg
+  image: postgres:16-alpine
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U postgres"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+services:
+  command-db:
+    <<: *pg
+    environment: { POSTGRES_PASSWORD: admin_command_local, POSTGRES_DB: shelfcmd }
+    volumes:
+      - ./init-command.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - command_data:/var/lib/postgresql/data
+  query-db:
+    <<: *pg
+    environment: { POSTGRES_PASSWORD: admin_query_local, POSTGRES_DB: shelfview }
+    volumes:
+      - ./init-query.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - query_data:/var/lib/postgresql/data
+  kafka:
+    image: apache/kafka:3.8.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: "-Xmx384m -Xms256m"
+    volumes: [broker_data:/var/lib/kafka/data]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 5s
+      retries: 30
+  topic-init:
+    image: apache/kafka:3.8.0
+    depends_on: { kafka: { condition: service_healthy } }
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic shelf.items.v1 --partitions 3 --replication-factor 1 --config retention.ms=-1"]
+    restart: "no"
+  shelf-command:
+    image: alpine:3.20
+    command: ["/app/shelf-command"]
+    volumes: ["./bin:/app:ro"]
+    environment:
+      HTTP_ADDR: ":8080"
+      INTERNAL_KEY: lab-internal-key
+      DATABASE_URL: postgres://shelf_owner:shelf_owner_local@command-db:5432/shelfcmd?sslmode=disable&search_path=shelf
+      APP_DATABASE_URL: postgres://shelf_app:shelf_app_local@command-db:5432/shelfcmd?sslmode=disable&search_path=shelf
+      KAFKA_BROKERS: kafka:9092
+    ports: ["127.0.0.1:28081:8080"]
+    depends_on: { command-db: { condition: service_healthy }, kafka: { condition: service_healthy } }
+    stop_grace_period: 20s
+  shelf-query:
+    image: alpine:3.20
+    command: ["/app/shelf-query"]
+    volumes: ["./bin:/app:ro"]
+    environment:
+      HTTP_ADDR: ":8080"
+      INTERNAL_KEY: lab-internal-key
+      PROJECTOR_DATABASE_URL: postgres://shelf_projector:shelf_projector_local@query-db:5432/shelfview?sslmode=disable&search_path=shelf
+      DATABASE_URL: postgres://shelf_reader:shelf_reader_local@query-db:5432/shelfview?sslmode=disable&search_path=shelf
+      KAFKA_BROKERS: kafka:9092
+    ports: ["127.0.0.1:28082:8080"]
+    depends_on: { query-db: { condition: service_healthy }, kafka: { condition: service_healthy } }
+    stop_grace_period: 20s
+volumes:
+  command_data:
+  query_data:
+  broker_data:

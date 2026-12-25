@@ -1,0 +1,4 @@
+evidence/
+*.exe
+*.test
+bin/

@@ -1,0 +1,20 @@
+$ cd services/shelf && go vet ./... && go test -race -count=1 -v ./internal/command/ ./internal/query/ ./internal/queryhttp/ 2>&1 | grep -v '^=== RUN' | grep -E '^(--- |ok)|ahead-of-min|db-failure|min_version=2|→'
+--- PASS: TestValidationBeforeStorage (0.00s)
+ok  	plenka/shelf/internal/command	1.063s
+--- PASS: TestMinimumVersion (0.00s)
+    --- PASS: TestMinimumVersion/ahead-of-min (0.00s)
+    --- PASS: TestMinimumVersion/db-failure-is-not-lag (0.00s)
+--- PASS: TestInvalidQueriesDoNotTouchReader (0.00s)
+ok  	plenka/shelf/internal/query	1.016s
+--- PASS: TestHTTPContract (0.00s)
+    --- PASS: TestHTTPContract//v1/items/f41cf0f5-6329-483a-b1f3-e3ef18b40237?min_version=2 (0.00s)
+    --- PASS: TestHTTPContract//v1/items/f41cf0f5-6329-483a-b1f3-e3ef18b40237?min_version=1&min_version=2 (0.00s)
+    handler_test.go:111: item view not found                           → 404 {"code":"not_found"}
+    handler_test.go:111: projection_not_ready                          → 409 {"code":"projection_not_ready","current_version":0,"required_version":3}
+    handler_test.go:111: dial tcp query-db:5432: connect: connection r → 503 {"code":"unavailable"}
+--- PASS: TestHTTPErrors (0.00s)
+ok  	plenka/shelf/internal/queryhttp	1.024s
+
+$ cd tools && go test -count=1 -v -run TestShelf ./archtest/ 2>&1 | grep -E "^(--- |ok)"
+--- PASS: TestShelfReadAndWriteAreSeparate (0.00s)
+ok  	plenka/tools/archtest	0.006s

@@ -1,0 +1,41 @@
+$ P=orlova-fix-shelf RUNS=5 DUR=30s scripts/shard-bench-series.sh
+$ docker update --cpus 0.5 orlova-fix-shelf-shard-a-1 orlova-fix-shelf-shard-b-1 >/dev/null
+$ docker exec orlova-fix-shelf-shard-a-1 psql -U postgres -qAtc 'ALTER SYSTEM SET track_wal_io_timing = on' -c 'SELECT pg_reload_conf()'
+t
+$ docker exec orlova-fix-shelf-shard-b-1 psql -U postgres -qAtc 'ALTER SYSTEM SET track_wal_io_timing = on' -c 'SELECT pg_reload_conf()'
+t
+$ for i in $(seq 5); do for mode in one two; do deploy/shelf/bin/shard-bench -mode $mode -workers 16 -tenants 400 -duration 30s; done; done
+mode=one workers=16 tenants=400: команд 12356 за 30.2 с = 409 команд/с (shard-a 12356, shard-b 0); ошибок 256; пара команд p50=50.8 p95=183.0 p99=265.1 мс; WAL 3604 Б на команду
+  shard-a: CPU 0.49 ядра, троттлинг 80% периодов (11.5 с), WAL 1.38 МБ/с, fsync 430/с по 0.92 мс
+  shard-b: CPU 0.02 ядра, троттлинг 2% периодов (0.0 с), WAL 0.01 МБ/с, fsync 1/с по 0.49 мс
+mode=two workers=16 tenants=400: команд 16498 за 30.1 с = 549 команд/с (shard-a 8500, shard-b 7998); ошибок 113; пара команд p50=37.1 p95=164.6 p99=268.1 мс; WAL 3161 Б на команду
+  shard-a: CPU 0.35 ядра, троттлинг 6% периодов (0.4 с), WAL 0.84 МБ/с, fsync 292/с по 1.00 мс
+  shard-b: CPU 0.35 ядра, троттлинг 4% периодов (0.1 с), WAL 0.78 МБ/с, fsync 274/с по 1.05 мс
+mode=one workers=16 tenants=400: команд 11266 за 30.1 с = 374 команд/с (shard-a 11266, shard-b 0); ошибок 228; пара команд p50=56.6 p95=198.4 p99=289.6 мс; WAL 3578 Б на команду
+  shard-a: CPU 0.49 ядра, троттлинг 83% периодов (12.7 с), WAL 1.24 МБ/с, fsync 394/с по 0.93 мс
+  shard-b: CPU 0.02 ядра, троттлинг 2% периодов (0.0 с), WAL 0.01 МБ/с, fsync 1/с по 0.66 мс
+mode=two workers=16 tenants=400: команд 15880 за 30.0 с = 529 команд/с (shard-a 8070, shard-b 7810); ошибок 131; пара команд p50=36.8 p95=169.1 p99=264.6 мс; WAL 3157 Б на команду
+  shard-a: CPU 0.34 ядра, троттлинг 7% периодов (0.4 с), WAL 0.82 МБ/с, fsync 278/с по 1.16 мс
+  shard-b: CPU 0.31 ядра, троттлинг 9% периодов (0.4 с), WAL 0.74 МБ/с, fsync 268/с по 0.99 мс
+mode=one workers=16 tenants=400: команд 11382 за 30.0 с = 379 команд/с (shard-a 11382, shard-b 0); ошибок 211; пара команд p50=57.6 p95=196.7 p99=286.8 мс; WAL 3648 Б на команду
+  shard-a: CPU 0.48 ядра, троттлинг 69% периодов (11.6 с), WAL 1.29 МБ/с, fsync 400/с по 0.96 мс
+  shard-b: CPU 0.02 ядра, троттлинг 0% периодов (0.0 с), WAL 0.01 МБ/с, fsync 1/с по 0.44 мс
+mode=two workers=16 tenants=400: команд 17334 за 30.0 с = 577 команд/с (shard-a 8778, shard-b 8556); ошибок 141; пара команд p50=32.9 p95=155.4 p99=263.0 мс; WAL 3146 Б на команду
+  shard-a: CPU 0.36 ядра, троттлинг 17% периодов (1.3 с), WAL 0.91 МБ/с, fsync 301/с по 1.08 мс
+  shard-b: CPU 0.32 ядра, троттлинг 11% периодов (0.8 с), WAL 0.81 МБ/с, fsync 292/с по 0.90 мс
+mode=one workers=16 tenants=400: команд 9182 за 30.1 с = 305 команд/с (shard-a 9182, shard-b 0); ошибок 219; пара команд p50=69.3 p95=253.5 p99=376.9 мс; WAL 3684 Б на команду
+  shard-a: CPU 0.42 ядра, троттлинг 55% периодов (11.3 с), WAL 1.00 МБ/с, fsync 313/с по 1.16 мс
+  shard-b: CPU 0.02 ядра, троттлинг 0% периодов (0.0 с), WAL 0.01 МБ/с, fsync 1/с по 2.15 мс
+mode=two workers=16 tenants=400: команд 12960 за 30.1 с = 431 команд/с (shard-a 6602, shard-b 6358); ошибок 111; пара команд p50=45.5 p95=212.6 p99=322.2 мс; WAL 3155 Б на команду
+  shard-a: CPU 0.33 ядра, троттлинг 12% периодов (1.0 с), WAL 0.67 МБ/с, fsync 229/с по 1.36 мс
+  shard-b: CPU 0.29 ядра, троттлинг 7% периодов (0.9 с), WAL 0.60 МБ/с, fsync 219/с по 1.12 мс
+mode=one workers=16 tenants=400: команд 8972 за 30.1 с = 298 команд/с (shard-a 8972, shard-b 0); ошибок 152; пара команд p50=75.7 p95=247.0 p99=424.8 мс; WAL 3602 Б на команду
+  shard-a: CPU 0.41 ядра, троттлинг 41% периодов (5.7 с), WAL 1.00 МБ/с, fsync 320/с по 1.16 мс
+  shard-b: CPU 0.02 ядра, троттлинг 0% периодов (0.0 с), WAL 0.01 МБ/с, fsync 1/с по 1.22 мс
+mode=two workers=16 tenants=400: команд 11452 за 30.0 с = 381 команд/с (shard-a 5828, shard-b 5624); ошибок 72; пара команд p50=56.6 p95=228.4 p99=373.2 мс; WAL 3140 Б на команду
+  shard-a: CPU 0.26 ядра, троттлинг 4% периодов (0.3 с), WAL 0.58 МБ/с, fsync 202/с по 1.63 мс
+  shard-b: CPU 0.24 ядра, троттлинг 1% периодов (0.0 с), WAL 0.53 МБ/с, fsync 194/с по 1.52 мс
+
+# итог one: 5 опытов; команд/с 353 (298-409); медиана пары 62.0 мс (50.8-75.7); CPU узлов вместе 0.48 ядра; троттлинг shard-a 66%, shard-b 1%
+# итог two: 5 опытов; команд/с 493 (381-577); медиана пары 41.8 мс (32.9-56.6); CPU узлов вместе 0.63 ядра; троттлинг shard-a 9%, shard-b 6%
+$ docker update --cpus 0 orlova-fix-shelf-shard-a-1 orlova-fix-shelf-shard-b-1 >/dev/null

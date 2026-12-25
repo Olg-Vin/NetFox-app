@@ -1,0 +1,13 @@
+$ cd labs/teamboard-cqrs/query-service && GOWORK=off TEST_DATABASE_URL="postgres://query_projector:projector_demo@localhost:25475/querydb?sslmode=disable" go test -race -count=1 -v ./... 2>&1 | grep -E "^(--- |ok|PASS|FAIL)|query_test"
+--- PASS: TestDecode (0.00s)
+--- PASS: TestContractExamples (0.00s)
+--- PASS: TestFirstInsertConcurrentDuplicate (0.04s)
+--- PASS: TestGapDuplicateAndRollback (0.03s)
+--- PASS: TestConcurrentFirstDifferentIdentity (0.03s)
+--- PASS: TestReaderPrivileges (0.03s)
+    query_test.go:56: одна открытая, одна закрыта  {Open:1 Done:1 HasOpen:true}
+    query_test.go:58: последняя закрыта            {Open:0 Done:2 HasOpen:false}
+    query_test.go:59: чужая организация            {Open:0 Done:0 HasOpen:false}
+--- PASS: TestQueryModels (0.04s)
+PASS
+ok  	example.com/teamboard/query-service/internal/app	1.176s

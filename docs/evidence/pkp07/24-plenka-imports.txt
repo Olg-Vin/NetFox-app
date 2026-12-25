@@ -1,0 +1,6 @@
+$ cd services/shelf && go list -f '{{.ImportPath}}: {{join .Imports " "}}' ./internal/command ./internal/query ./internal/shelf ./internal/commandhttp ./internal/queryhttp
+plenka/shelf/internal/command: context errors github.com/google/uuid plenka/shelf/internal/shelf
+plenka/shelf/internal/query: context errors github.com/google/uuid
+plenka/shelf/internal/shelf: errors github.com/google/uuid strings unicode/utf8
+plenka/shelf/internal/commandhttp: context encoding/json errors github.com/google/uuid log/slog net/http plenka/shelf/internal/command plenka/shelf/internal/httpkit plenka/shelf/internal/shelf
+plenka/shelf/internal/queryhttp: context errors github.com/google/uuid log/slog net/http plenka/shelf/internal/httpkit plenka/shelf/internal/query strconv

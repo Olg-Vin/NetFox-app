@@ -1,0 +1,9 @@
+$ go list -f '{{.ImportPath}}: {{join .Imports " "}}' ./internal/command ./internal/query
+example.com/orderflow/internal/command: context example.com/orderflow/internal/order
+example.com/orderflow/internal/query: context errors
+
+$ go test -race ./internal/order ./internal/query ./internal/queryhttp
+ok  	example.com/orderflow/internal/order	1.015s
+ok  	example.com/orderflow/internal/query	1.013s
+ok  	example.com/orderflow/internal/queryhttp	1.022s
+
