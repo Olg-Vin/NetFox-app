@@ -1,0 +1,17 @@
+# снято 23.12.2026 04:11:35, коммит 250ecff
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 6.31 5.03 3.08
+# ожидание: без базы /livez остаётся 200, /readyz становится 503; после возврата базы /readyz снова 200 без перезапуска сервиса
+$ echo "livez $(probe billing livez), readyz $(probe billing readyz)"
+livez 200, readyz 200
+
+$ docker stop orlova-kp-pg
+orlova-kp-pg
+
+$ echo "livez $(probe billing livez), readyz $(probe billing readyz)"; curl -s http://127.0.0.1:25703/readyz
+livez 200, readyz 503
+{"status":"degraded"}
+
+$ docker start orlova-kp-pg; for i in $(seq 20); do sleep 1; r=$(probe billing readyz); echo "+$i с: livez $(probe billing livez), readyz $r"; [ $r = 200 ] && break; done
+orlova-kp-pg
++1 с: livez 200, readyz 200
+

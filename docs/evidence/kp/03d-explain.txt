@@ -1,0 +1,25 @@
+# снято 23.12.2026 04:26:00, коммит 250ecff
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 9.77 5.12 3.45
+# план чтения ленты «Продолжить» под ролью playback_app в контексте зрителя
+$ docker exec -e PGPASSWORD=playback_app_pw orlova-kp-pg psql -h 127.0.0.1 -U playback_app -d plenka -qAt -c "BEGIN; SELECT 'зритель ' || left(set_config('plenka.user_id', 'ecb6907a-aefe-4277-9591-f732bdd0310c', true), 8)" -c "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF) SELECT p.title_id, p.position_sec, t.name FROM progress p JOIN title_replica t ON t.id = p.title_id WHERE p.user_id = 'ecb6907a-aefe-4277-9591-f732bdd0310c' ORDER BY p.updated_at DESC LIMIT 20"
+зритель ecb6907a
+Limit (actual time=0.072..0.073 rows=1 loops=1)
+  Buffers: shared hit=9
+  ->  Sort (actual time=0.070..0.071 rows=1 loops=1)
+        Sort Key: p.updated_at DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=9
+        ->  Nested Loop (actual time=0.046..0.047 rows=1 loops=1)
+              Buffers: shared hit=6
+              ->  Index Scan using progress_pkey on progress p (actual time=0.030..0.031 rows=1 loops=1)
+                    Index Cond: (user_id = 'ecb6907a-aefe-4277-9591-f732bdd0310c'::uuid)
+                    Filter: ((user_id)::text = COALESCE(current_setting('plenka.user_id'::text, true), ''::text))
+                    Buffers: shared hit=4
+              ->  Index Scan using title_replica_pkey on title_replica t (actual time=0.013..0.013 rows=1 loops=1)
+                    Index Cond: (id = p.title_id)
+                    Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=269 read=1
+Planning Time: 1.802 ms
+Execution Time: 0.130 ms
+

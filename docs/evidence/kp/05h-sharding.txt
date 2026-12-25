@@ -1,0 +1,60 @@
+# снято 23.12.2026 04:18:20, коммит 250ecff
+$ tests services/shelf -v -run 'Bucket|Validate|RouteTenant|ConcurrentRoute' ./internal/sharding
+--- PASS: TestBucketForGolden (0.00s)
+    --- PASS: TestBucketForGolden/10000000-0000-0000-0000-000000000001 (0.00s)
+    --- PASS: TestBucketForGolden/20000000-0000-0000-0000-000000000002 (0.00s)
+    --- PASS: TestBucketForGolden/0a000000-0000-4000-8000-000000000001 (0.00s)
+    --- PASS: TestBucketForGolden/0b000000-0000-4000-8000-000000000002 (0.00s)
+    --- PASS: TestBucketForGolden/0c000000-0000-4000-8000-000000000003 (0.00s)
+    bucket_test.go:56: зрителей 10000, бакетов 128: min=57 max=103 среднее=78.12 ст.откл.=8.17; shard-a (0–63)=4969, shard-b (64–127)=5031
+--- PASS: TestBucketHistogram (0.04s)
+--- PASS: TestValidateRejectsBrokenSnapshots (0.00s)
+    --- PASS: TestValidateRejectsBrokenSnapshots/пропущен_бакет (0.00s)
+    --- PASS: TestValidateRejectsBrokenSnapshots/неизвестный_шард (0.00s)
+    --- PASS: TestValidateRejectsBrokenSnapshots/выключенный_шард (0.00s)
+    --- PASS: TestValidateRejectsBrokenSnapshots/бакет_каталога_не_равен_BucketFor (0.00s)
+    --- PASS: TestValidateRejectsBrokenSnapshots/бакет_вне_диапазона (0.00s)
+    --- PASS: TestValidateRejectsBrokenSnapshots/неизвестный_выделенный_шард (0.00s)
+    router_test.go:88: Галя bucket=42 route=shard-a; Денис bucket=112 route=shard-b
+--- PASS: TestRouteTenant (0.00s)
+    router_test.go:190: маршрутов 2554686, публикаций 3881, отказов «старая версия» 119, итоговая версия 4001
+--- PASS: TestConcurrentRouteAndReload (1.62s)
+PASS
+ok  	plenka/shelf/internal/sharding	2.675s
+
+$ tests services/shelf -v -run TestShard .
+    sharding_test.go:134: Галя  bucket=42  route=shard-a observed=shard-a
+    sharding_test.go:134: Денис bucket=112 route=shard-b observed=shard-b
+    sharding_test.go:134: Вера  bucket=13  route=shard-a observed=shard-a
+--- PASS: TestShardPhysicalPlacement (0.30s)
+    sharding_test.go:156: Галя кладёт фильм на полку Дениса: not found
+    sharding_test.go:166: прямая вставка на shard-a со ссылкой на полку Дениса: ERROR: insert or update on table "items" violates foreign key constraint "items_shelf_fk" (SQLSTATE 23503)
+--- PASS: TestShardForeignShelfRejected (0.30s)
+    sharding_test.go:201: запись закрыта: route epoch=1 shard epoch=1 writable=false: stale or fenced tenant route
+    sharding_test.go:201: эпоха 2, маршрут с эпохой 1: route epoch=1 shard epoch=2 writable=true: stale or fenced tenant route
+--- PASS: TestShardFenceRejectsStaleRoute (0.29s)
+    sharding_test.go:245: взято 1 событий, неотправленные остались у: [0c000000-0000-4000-8000-000000000003]
+--- PASS: TestShardRelayRespectsFences (0.34s)
+PASS
+ok  	plenka/shelf	2.249s
+
+$ tests services/shelf -v -run 'TestHung|TestStart|TestWrong' .
+    shard_outage_test.go:189: shard-a завис, 100 команд к нему: map[503 {"code":"shard_busy"}:84 503 {"code":"unavailable"}:16]; shard-b: 40 из 40 прошли, дольше всех 8 мс
+--- PASS: TestHungShardDoesNotBlockOthers (3.52s)
+    shard_outage_test.go:261: down: старт за 28 мс, шард подключён через 2073 мс
+    shard_outage_test.go:261: hung: старт за 3000 мс, шард подключён через 2072 мс
+--- PASS: TestStartWithOneShardUnavailable (7.94s)
+    --- PASS: TestStartWithOneShardUnavailable/down (2.42s)
+    --- PASS: TestStartWithOneShardUnavailable/hung (5.52s)
+    shard_outage_test.go:284: shard failed checks: shard-a calls itself "shard-x"
+    shard_outage_test.go:284: shard failed checks: shard-a: no rows in result set
+    shard_outage_test.go:284: shard failed checks: shard-a: schema is behind the code: 004_outbox_queue.sql
+    shard_outage_test.go:284: shard failed checks: shard-a: data role bypasses RLS or writes fences
+--- PASS: TestWrongShardStaysClosed (21.75s)
+    --- PASS: TestWrongShardStaysClosed/чужое_имя (5.39s)
+    --- PASS: TestWrongShardStaysClosed/нет_имени (5.53s)
+    --- PASS: TestWrongShardStaysClosed/старая_схема (5.42s)
+    --- PASS: TestWrongShardStaysClosed/роль_данных_пишет_барьеры (5.41s)
+PASS
+ok  	plenka/shelf	34.232s
+

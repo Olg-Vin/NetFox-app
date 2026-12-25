@@ -1,0 +1,54 @@
+# снято 23.12.2026 02:35:21, коммит 7ebad75
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 3.27 6.43 8.77
+# ожидание: billing выходит, не дожидаясь пустой очереди; события остаются в таблице, аренда с них снята; после запуска уходят все сразу, повторы отсекает inbox
+$ docker pause orlova-kp-kafka
+orlova-kp-kafka
+
+$ load 200
+# loadgen mix=checkout workers=8 requests=200 runs=1 go=go1.26.0 cpu=2 date=2026-12-23T02:35:21Z
+# подготовка закончена
+run=1 workers=8 wall=1.148s ok=200 throughput=174/s not_started=0
+  checkout  n=200   err=0   mean=45.5 p50=41.5 p95=81.4 p99=95.6 max=152.4 ms
+
+$ echo "в очереди $(depth), из них в аренде $(leased)"
+в очереди 400, из них в аренде 3
+
+$ s=$(date +%s%N); stop billing; echo "остановка заняла $(( ($(date +%s%N) - s) / 1000000 )) мс"
+billing: код выхода 0
+остановка заняла 3012 мс
+
+$ echo "в очереди $(depth), из них в аренде $(leased)"
+в очереди 400, из них в аренде 3
+
+$ docker unpause orlova-kp-kafka; sleep 2; date +%T.%1N
+orlova-kp-kafka
+02:35:33.2
+
+$ for i in $(seq 240); do n=$(depth); [ $((i % 8)) = 1 ] && echo "$(date +%T.%1N) в очереди $n, из них в аренде $(leased)"; [ "$n" = 0 ] && break; sleep 0.25; done; echo "$(date +%T.%1N) в очереди $n"
+02:35:33.8 в очереди 6, из них в аренде 3
+02:35:36.8 в очереди 6, из них в аренде 3
+02:35:39.8 в очереди 6, из них в аренде 3
+02:35:42.6 в очереди 6, из них в аренде 3
+02:35:45.6 в очереди 6, из них в аренде 3
+02:35:48.7 в очереди 6, из них в аренде 3
+02:35:51.6 в очереди 6, из них в аренде 3
+02:35:54.6 в очереди 6, из них в аренде 3
+02:35:57.5 в очереди 6, из них в аренде 0
+02:35:58.7 в очереди 0
+
+$ caught; totals
+лента догнала очередь через 0 с
+событий billing.outbox 3380, неотправленных 0; отметок inbox в playback 3380; заказов в billing 1690, в ленте 1690, из них completed 1690
+
+$ sql pg "SELECT 'после запуска отправлено ' || count(*) || ' событий, от первого до последнего ' || round(extract(epoch FROM max(sent_at) - min(sent_at))::numeric, 1) || ' с' FROM billing.outbox WHERE sent_at > (SELECT max(created_at) FROM billing.outbox)"
+после запуска отправлено 400 событий, от первого до последнего 25.2 с
+
+$ group playback
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+catalog.titles.v1 0 4 4 0
+catalog.titles.v1 1 3 3 0
+catalog.titles.v1 2 9 9 0
+billing.orders.v1 2 1120 1120 0
+billing.orders.v1 1 1126 1126 0
+billing.orders.v1 0 1139 1139 0
+

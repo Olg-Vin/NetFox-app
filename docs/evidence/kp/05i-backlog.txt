@@ -1,0 +1,14 @@
+# снято 23.12.2026 04:19:02, коммит 250ecff
+$ tests kit -v -run 'Backlog|TestStop' ./outbox
+    backlog_test.go:47: событий 4000, пачек 80, всего 388ms, 10313 событий/с, на пачку 4.8ms
+--- PASS: TestClaimStaysCheapOnLongBacklog (0.56s)
+--- PASS: TestStopReleasesOwnLeases (0.13s)
+--- PASS: TestStopBetweenSendAndMark (0.12s)
+PASS
+ok  	plenka/kit/outbox	1.837s
+
+$ tests kit -v -run GrantApp ./pgkit
+--- PASS: TestGrantAppFromManyCopies (0.51s)
+PASS
+ok  	plenka/kit/pgkit	1.530s
+

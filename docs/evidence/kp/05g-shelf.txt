@@ -1,0 +1,21 @@
+# снято 23.12.2026 04:18:17, коммит 250ecff
+$ tests services/shelf -v -run 'AddItemIdempotency|MarkWatched|RollbackWhen|ProjectorInbox|QueryModels|ReadYourOwn|ReaderRole' .
+    shelf_test.go:143: первый ответ created {ID:b661d315-afeb-40c0-9a16-ce99a2cfdc62 Status:planned Version:1}; повтор created {ID:b661d315-afeb-40c0-9a16-ce99a2cfdc62 Status:planned Version:1} replay=true
+--- PASS: TestAddItemIdempotency (0.23s)
+--- PASS: TestMarkWatchedOptimistic (0.25s)
+    shelf_test.go:255: после сбоя outbox: пунктов 0, записей журнала 0
+--- PASS: TestRollbackWhenOutboxFails (0.24s)
+    shelf_test.go:301: версия 2 раньше версии 1: event contract violation: version gap: have 0, received 2
+    shelf_test.go:308: v1: applied, v1 ещё раз: duplicate, v2: applied
+--- PASS: TestProjectorInboxAndVersionGap (0.29s)
+    shelf_test.go:360: страница 1: 31000000-0000-4000-8000-000000000001 31000000-0000-4000-8000-000000000002, next_after=31000000-0000-4000-8000-000000000002; страница 2: 31000000-0000-4000-8000-000000000003, next_after=""
+    shelf_test.go:372: сводка до: {Planned:1 Watched:3 HasOpen:true}, после просмотра последнего: {Planned:0 Watched:4 HasOpen:false}
+--- PASS: TestQueryModels (0.27s)
+    shelf_test.go:416: роль чтения, UPDATE витрины: ERROR: permission denied for table item_projection (SQLSTATE 42501)
+    shelf_test.go:436: роль чтения, контекст Бориса и plenka.projector=on: строк Ани 0
+--- PASS: TestReaderRoleCannotWrite (0.28s)
+    shelf_test.go:469: квитанции: добавление v1, просмотр v2; карточка: watched v2
+--- PASS: TestReadYourOwnWrites (0.31s)
+PASS
+ok  	plenka/shelf	2.894s
+

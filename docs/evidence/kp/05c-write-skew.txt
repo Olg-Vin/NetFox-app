@@ -1,0 +1,22 @@
+# снято 23.12.2026 04:17:34, коммит 250ecff
+$ tests services/billing -v -run TestPurchaseWriteSkewExperiment .
+    billing_test.go:256: READ COMMITTED: заказов 2, списаний 2
+    billing_test.go:256: SERIALIZABLE: заказов 1, списаний 1
+--- PASS: TestPurchaseWriteSkewExperiment (0.36s)
+    --- PASS: TestPurchaseWriteSkewExperiment/READ_COMMITTED (0.21s)
+    --- PASS: TestPurchaseWriteSkewExperiment/SERIALIZABLE (0.15s)
+PASS
+ok  	plenka/billing	1.379s
+
+$ tests services/billing -v -run 'TestConcurrentCheckoutWriteSkew|TestOutboxConflictUnderSameKey' .
+--- PASS: TestConcurrentCheckoutWriteSkew (0.23s)
+--- PASS: TestOutboxConflictUnderSameKey (0.15s)
+PASS
+ok  	plenka/billing	1.399s
+
+$ tests services/shelf -v -run TestPlannedLimitUnderConcurrency .
+    shelf_test.go:189: принято 5, отказ planned_limit 5, занято (ErrBusy) 0, прочие 0, повторов транзакции 17
+--- PASS: TestPlannedLimitUnderConcurrency (0.29s)
+PASS
+ok  	plenka/shelf	1.306s
+

@@ -1,0 +1,18 @@
+# снято 23.12.2026 04:11:36, коммит 250ecff
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 6.31 5.03 3.08
+# расчёт: к SIGTERM от запроса осталось 2,5 с. Пауза 2 с, затем до 10 с ожидания: хватает
+# ожидание: клиент получает 202, код выхода 0, всего около 2,5 с; в паузе /livez 200, /readyz 503
+$ experiment anna kp-stop-enough-1
+запрос отправлен 0,5 с назад; 04:11:40.227 SIGTERM
++1 мс: livez 200, readyz 503
++525 мс: livez 200, readyz 503
++1045 мс: livez 200, readyz 503
++1564 мс: livez 200, readyz 503
++2087 мс: livez 000, readyz 000
+процесс вышел через 2553 мс, код выхода 0
+ответ клиенту: HTTP 202, 3.021535 с {"id":"159ea4b0-ee56-44e2-a6f0-bbaa33636708","kind":"purchase","title_id":"c167ef85-511e-4529-942d-171504605566","title_name":"Метрополис","amount_kopecks":19900,"status":"charging","card_last4":"0259","created_at":"2026-12-23T04:11:39.744173509Z","updated_at":"2026-12-23T04:11:39.744173585Z"} 
+
+$ journal 2
+{"time":"04:11:40.231","msg":"draining","active":1}
+{"time":"04:11:42.775","msg":"stopped","waited_ms":542}
+

@@ -1,0 +1,20 @@
+# снято 23.12.2026 04:17:46, коммит 250ecff
+$ tests services/billing -v -run TestOutbox .
+--- PASS: TestOutboxCommittedWithOrder (0.21s)
+--- PASS: TestOutboxRetrySameKeyAddsNothing (0.16s)
+--- PASS: TestOutboxConflictUnderSameKey (0.20s)
+    outbox_test.go:169: сбой после записи события: заказов 0, событий 0
+--- PASS: TestOutboxRolledBackWithOrder (0.18s)
+--- PASS: TestOutboxIsolated (0.22s)
+    outbox_test.go:312: заказ 16984cce-98d6-4ff9-87f1-8e913acca06b: 8 одновременных запросов и 5 повторов → 1 заказ, 1 покупка, события ada039ac-5ecc-45d4-ad76-5d1895efbfe3,8cab2ec6-76eb-4859-9160-34096ebc60ce
+--- PASS: TestOutboxConcurrentDuplicateThenReplays (0.32s)
+    outbox_test.go:336: тот же ключ, другой фильм → 409 idempotency_mismatch: Этот ключ уже использован для другой покупки
+    outbox_test.go:337: заказов второго фильма: 0, покупок: 0, событий в outbox: 2 → 2
+--- PASS: TestOutboxSameKeyOtherTitleCreatesNothing (0.19s)
+    outbox_test.go:365: сбой при записи события: ERROR: outbox is down (SQLSTATE P0001)
+    outbox_test.go:367: после сбоя: заказов 0, покупок 0, событий 0
+    outbox_test.go:376: сбой устранён, тот же ключ: заказ 8ab9bd74-9ff0-481c-8c9d-a27c72bc1fe2, статус completed, повтор=false
+--- PASS: TestOutboxFailureBeforeEventAppend (0.22s)
+PASS
+ok  	plenka/billing	2.719s
+

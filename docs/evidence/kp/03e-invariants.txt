@@ -1,0 +1,23 @@
+# снято 23.12.2026 04:26:01, коммит 250ecff
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 9.77 5.12 3.45
+$ volume
+заказов 109800, покупок 109000, подписок 800, событий outbox 19600, строк прогресса 640, лента заказов 9800, аккаунтов 9801
+
+$ check 'покупка без завершённого заказа' "SELECT count(*) FROM billing.purchases p LEFT JOIN billing.orders o ON o.id = p.order_id AND o.status = 'completed' WHERE o.id IS NULL"
+покупка без завершённого заказа: нарушений 0
+
+$ check 'завершённый заказ без списания' "SELECT count(*) FROM billing.orders o LEFT JOIN billing.paysim_charges c ON c.ref = o.id::text AND c.status = 'succeeded' WHERE o.status = 'completed' AND c.ref IS NULL"
+завершённый заказ без списания: нарушений 0
+
+$ check 'фильм оплачен дважды' "SELECT count(*) FROM (SELECT 1 FROM billing.orders WHERE kind = 'purchase' AND status = 'completed' GROUP BY user_id, title_id HAVING count(*) > 1) x"
+фильм оплачен дважды: нарушений 0
+
+$ check 'заказ завис дольше минуты' "SELECT count(*) FROM billing.orders WHERE status IN ('charging', 'refunding') AND updated_at < now() - interval '1 minute'"
+заказ завис дольше минуты: нарушений 0
+
+$ check 'неотправленное событие' "SELECT count(*) FROM billing.outbox WHERE sent_at IS NULL"
+неотправленное событие: нарушений 0
+
+$ check 'заказ с событием не дошёл до ленты' "SELECT count(*) FROM (SELECT DISTINCT aggregate_id FROM billing.outbox) b LEFT JOIN playback.order_feed f ON f.order_id::text = b.aggregate_id WHERE f.order_id IS NULL"
+заказ с событием не дошёл до ленты: нарушений 0
+

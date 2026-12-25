@@ -1,0 +1,37 @@
+# снято 23.12.2026 00:27:14, коммит bc014eb
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.10GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 5.13 4.60 3.03
+# ожидание: billing выходит, не дожидаясь пустой очереди; события остаются в таблице; после запуска уходят все, повторы отсекает inbox
+$ docker pause orlova-kp-kafka
+orlova-kp-kafka
+
+$ load 200
+# loadgen mix=checkout workers=8 requests=200 runs=1 go=go1.26.0 cpu=2 date=2026-12-23T00:27:14Z
+run=1 workers=8 wall=1.456s ok=200 throughput=137/s not_started=0
+  checkout  n=200   err=0   mean=57.7 p50=53.1 p95=102.7 p99=131.2 max=149.0 ms
+
+$ echo "в очереди $(depth)"
+в очереди 400
+
+$ s=$(date +%s%N); stop billing; echo "остановка заняла $(( ($(date +%s%N) - s) / 1000000 )) мс"
+billing: код выхода 0
+остановка заняла 63870 мс
+
+$ docker unpause orlova-kp-kafka; sleep 2; echo "в очереди $(depth)"
+orlova-kp-kafka
+в очереди 400
+
+$ for i in $(seq 180); do n=$(depth); [ $((i % 4)) = 1 ] && echo "$(date +%T) в очереди $n"; [ "$n" = 0 ] && break; sleep 0.5; done
+00:28:28 в очереди 0
+
+$ sleep 3; totals
+событий billing.outbox 3376, неотправленных 0; отметок inbox в playback 3303; заказов в billing 1688, в ленте 1658, из них completed 1645
+
+$ group playback
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+catalog.titles.v1 0 6 6 0
+catalog.titles.v1 1 8 8 0
+catalog.titles.v1 2 2 2 0
+billing.orders.v1 2 1105 1105 0
+billing.orders.v1 1 1153 1153 0
+billing.orders.v1 0 1171 1171 0
+

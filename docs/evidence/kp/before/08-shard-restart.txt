@@ -1,0 +1,50 @@
+# снято 23.12.2026 04:01:24, коммит 66656a1
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 0.82 0.90 1.68
+# ожидание: сервис команд стартует с одним живым шардом; второй закрыт (503 shard_unavailable), пока не поднимется и не пройдёт проверки
+$ docker pause orlova-kp-shard-a
+orlova-kp-shard-a
+
+$ restart; journal 2
+shelf-command: код выхода 0
+через 81652 мс: readyz 000
+
+$ load flow 5 4 4
+shard-a:   20 из   20 — 503 upstream_unavailable медиана      4 мс, дольше всех      8 мс
+shard-b:   20 из   20 — 503 upstream_unavailable медиана      2 мс, дольше всех      7 мс
+
+$ docker unpause orlova-kp-shard-a; attached
+orlova-kp-shard-a
+
+$ load retry
+shard-a 201: 20
+shard-b 201: 20
+повторено с прежним ключом: 40
+
+$ load flow 5 4 4
+shard-a:   20 из   20 — 201                      медиана      6 мс, дольше всех      9 мс
+shard-b:   20 из   20 — 201                      медиана      5 мс, дольше всех      8 мс
+
+$ docker stop orlova-kp-shard-a
+orlova-kp-shard-a
+
+$ restart; journal 2
+shelf-command: код выхода 0
+процесс вышел сам
+через 62168 мс: readyz 000
+
+$ load flow 5 4 4
+shard-a:   20 из   20 — 503 upstream_unavailable медиана      3 мс, дольше всех      5 мс
+shard-b:   20 из   20 — 503 upstream_unavailable медиана      2 мс, дольше всех      4 мс
+
+$ docker start orlova-kp-shard-a; attached
+orlova-kp-shard-a
+
+$ load retry
+shard-a 503 upstream_unavailable: 20
+shard-b 503 upstream_unavailable: 20
+повторено с прежним ключом: 40
+
+$ load flow 5 4 4
+shard-a:   20 из   20 — 503 upstream_unavailable медиана      2 мс, дольше всех      4 мс
+shard-b:   20 из   20 — 503 upstream_unavailable медиана      2 мс, дольше всех      4 мс
+

@@ -1,0 +1,53 @@
+# снято 23.12.2026 03:59:20, коммит c3e63fa
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 1.04 0.88 1.78
+# ожидание: сервис команд стартует с одним живым шардом; второй закрыт (503 shard_unavailable), пока не поднимется и не пройдёт проверки
+$ docker pause orlova-kp-shard-a
+orlova-kp-shard-a
+
+$ restart; journal 2
+shelf-command: код выхода 0
+через 3080 мс: readyz 200
+03:59:24 shard attached shard-b
+03:59:27 shard closed shard-a
+
+$ load flow 5 4 4
+shard-a:   20 из   20 — 503 shard_unavailable    медиана      4 мс, дольше всех      7 мс
+shard-b:   20 из   20 — 201                      медиана      6 мс, дольше всех     11 мс
+
+$ docker unpause orlova-kp-shard-a; attached
+orlova-kp-shard-a
+03:59:32 shard attached shard-a
+
+$ load retry
+shard-a 201: 20
+повторено с прежним ключом: 20
+
+$ load flow 5 4 4
+shard-a:   20 из   20 — 201                      медиана      6 мс, дольше всех      7 мс
+shard-b:   20 из   20 — 201                      медиана      6 мс, дольше всех      7 мс
+
+$ docker stop orlova-kp-shard-a
+orlova-kp-shard-a
+
+$ restart; journal 2
+shelf-command: код выхода 0
+через 534 мс: readyz 200
+03:59:40 shard closed shard-a
+03:59:40 shard attached shard-b
+
+$ load flow 5 4 4
+shard-a:   20 из   20 — 503 shard_unavailable    медиана      2 мс, дольше всех      6 мс
+shard-b:   20 из   20 — 201                      медиана      5 мс, дольше всех      9 мс
+
+$ docker start orlova-kp-shard-a; attached
+orlova-kp-shard-a
+03:59:46 shard attached shard-a
+
+$ load retry
+shard-a 201: 20
+повторено с прежним ключом: 20
+
+$ load flow 5 4 4
+shard-a:   20 из   20 — 201                      медиана      6 мс, дольше всех     11 мс
+shard-b:   20 из   20 — 201                      медиана      5 мс, дольше всех     11 мс
+

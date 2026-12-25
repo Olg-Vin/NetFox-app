@@ -1,0 +1,77 @@
+# снято 23.12.2026 04:14:06, коммит 250ecff
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 1.42 3.48 2.79
+$ (cd $ROOT/kit && go vet ./... && echo 'vet: замечаний нет')
+vet: замечаний нет
+
+$ tests kit ./...
+ok  	plenka/kit/bus	33.215s
+ok  	plenka/kit/env	1.013s
+ok  	plenka/kit/inbox	1.249s
+ok  	plenka/kit/outbox	2.789s
+ok  	plenka/kit/pgkit	1.411s
+ok  	plenka/kit/principalhttp	1.013s
+ok  	plenka/kit/resil	1.012s
+ok  	plenka/kit/web	2.489s
+
+$ (cd $ROOT/tools && go vet ./... && echo 'vet: замечаний нет')
+vet: замечаний нет
+
+$ tests tools ./...
+ok  	plenka/tools/archtest	1.833s
+ok  	plenka/tools/isolation	1.361s
+
+$ (cd $ROOT/services/identity && go vet ./... && echo 'vet: замечаний нет')
+vet: замечаний нет
+
+$ tests services/identity ./...
+ok  	plenka/identity	1.335s
+
+$ (cd $ROOT/services/catalog && go vet ./... && echo 'vet: замечаний нет')
+vet: замечаний нет
+
+$ tests services/catalog ./...
+ok  	plenka/catalog	2.225s
+
+$ (cd $ROOT/services/billing && go vet ./... && echo 'vet: замечаний нет')
+vet: замечаний нет
+
+$ tests services/billing ./...
+ok  	plenka/billing	7.162s
+ok  	plenka/billing/internal/core	1.013s
+
+$ (cd $ROOT/services/playback && go vet ./... && echo 'vet: замечаний нет')
+vet: замечаний нет
+
+$ tests services/playback ./...
+ok  	plenka/playback	5.328s
+ok  	plenka/playback/internal/adapter/access	1.850s
+
+$ (cd $ROOT/services/gateway && go vet ./... && echo 'vet: замечаний нет')
+vet: замечаний нет
+
+$ tests services/gateway ./...
+ok  	plenka/gateway/internal/edge	1.023s
+
+$ (cd $ROOT/services/shelf && go vet ./... && echo 'vet: замечаний нет')
+vet: замечаний нет
+
+$ tests services/shelf ./...
+ok  	plenka/shelf	38.690s
+ok  	plenka/shelf/internal/command	1.020s
+ok  	plenka/shelf/internal/commandhttp	1.013s
+ok  	plenka/shelf/internal/query	1.013s
+ok  	plenka/shelf/internal/queryhttp	1.022s
+ok  	plenka/shelf/internal/sharding	2.965s
+ok  	plenka/shelf/internal/shelf	1.010s
+
+# второй прогон с -v: верхний уровень тестов
+$ for f in kit tools identity catalog billing playback gateway shelf; do echo "$f: PASS $(grep -c '^--- PASS' /tmp/orlova-kp/run.47gRV5/logs/$f.v.txt), FAIL $(grep -c '^--- FAIL' /tmp/orlova-kp/run.47gRV5/logs/$f.v.txt), SKIP $(grep -c '^--- SKIP' /tmp/orlova-kp/run.47gRV5/logs/$f.v.txt)"; done
+kit: PASS 36, FAIL 0, SKIP 0
+tools: PASS 4, FAIL 0, SKIP 0
+identity: PASS 3, FAIL 0, SKIP 0
+catalog: PASS 5, FAIL 0, SKIP 0
+billing: PASS 28, FAIL 0, SKIP 0
+playback: PASS 26, FAIL 0, SKIP 0
+gateway: PASS 6, FAIL 0, SKIP 0
+shelf: PASS 29, FAIL 0, SKIP 0
+

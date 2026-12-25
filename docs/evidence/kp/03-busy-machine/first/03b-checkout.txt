@@ -1,0 +1,33 @@
+# снято 23.12.2026 01:06:14, коммит 9e14390
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.10GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 7.92 9.48 6.97
+# каждая покупка — новый зритель, все покупают один фильм
+$ /tmp/orlova-kp/bin/loadgen -base http://127.0.0.1:25700 -identity http://127.0.0.1:25701 -runs 3 -mix checkout -paid 9140df20-41e9-4c42-9bb9-b5f63fd24435 -workers 1 -requests 1000 -timeout 120s
+# loadgen mix=checkout workers=1 requests=1000 runs=3 go=go1.26.0 cpu=2 date=2026-12-23T01:06:14Z
+run=1 workers=1 wall=12.014s ok=1000 throughput=83/s not_started=0
+  checkout  n=1000  err=0   mean=12.0 p50=11.4 p95=20.4 p99=24.9 max=38.9 ms
+run=2 workers=1 wall=12.584s ok=1000 throughput=79/s not_started=0
+  checkout  n=1000  err=0   mean=12.6 p50=11.9 p95=21.1 p99=27.0 max=35.7 ms
+run=3 workers=1 wall=14.849s ok=1000 throughput=67/s not_started=0
+  checkout  n=1000  err=0   mean=14.8 p50=14.2 p95=23.9 p99=28.8 max=35.9 ms
+
+$ /tmp/orlova-kp/bin/loadgen -base http://127.0.0.1:25700 -identity http://127.0.0.1:25701 -runs 3 -mix checkout -paid 9140df20-41e9-4c42-9bb9-b5f63fd24435 -workers 8 -requests 1000 -timeout 120s
+# loadgen mix=checkout workers=8 requests=1000 runs=3 go=go1.26.0 cpu=2 date=2026-12-23T01:08:08Z
+run=1 workers=8 wall=5.711s ok=1000 throughput=175/s not_started=0
+  checkout  n=1000  err=0   mean=45.6 p50=42.7 p95=69.4 p99=96.3 max=159.3 ms
+run=2 workers=8 wall=5.162s ok=1000 throughput=194/s not_started=0
+  checkout  n=1000  err=0   mean=41.2 p50=40.1 p95=58.5 p99=69.4 max=81.9 ms
+run=3 workers=8 wall=5.458s ok=1000 throughput=183/s not_started=0
+  checkout  n=1000  err=0   mean=43.6 p50=43.3 p95=60.6 p99=68.8 max=83.6 ms
+
+$ /tmp/orlova-kp/bin/loadgen -base http://127.0.0.1:25700 -identity http://127.0.0.1:25701 -runs 3 -mix checkout -paid 9140df20-41e9-4c42-9bb9-b5f63fd24435 -workers 32 -requests 1000 -timeout 120s
+# loadgen mix=checkout workers=32 requests=1000 runs=3 go=go1.26.0 cpu=2 date=2026-12-23T01:09:36Z
+run=1 workers=32 wall=5.504s ok=1000 throughput=182/s not_started=0
+  checkout  n=1000  err=0   mean=174.5 p50=168.2 p95=233.6 p99=292.2 max=390.0 ms
+run=2 workers=32 wall=4.687s ok=1000 throughput=213/s not_started=0
+  checkout  n=1000  err=0   mean=148.9 p50=142.7 p95=201.9 p99=236.9 max=308.5 ms
+run=3 workers=32 wall=4.642s ok=1000 throughput=215/s not_started=0
+  checkout  n=1000  err=0   mean=147.4 p50=146.2 p95=179.6 p99=199.3 max=229.4 ms
+
+$ sleep 5; volume
+заказов 109600, покупок 109000, подписок 600, событий outbox 19200, строк прогресса 480, лента заказов 9352, аккаунтов 9601
+

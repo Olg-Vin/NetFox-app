@@ -1,0 +1,42 @@
+# снято 23.12.2026 01:05:23, коммит 9e14390
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.10GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 9.68 10.10 7.02
+# пулы: playback 20, billing 15, identity и catalog 10; 200 зрителей с подпиской; запись/чтение 80/20
+$ volume
+заказов 100000, покупок 100000, подписок 0, событий outbox 0, строк прогресса 0, лента заказов 0, аккаунтов 1
+
+$ /tmp/orlova-kp/bin/loadgen -base http://127.0.0.1:25700 -identity http://127.0.0.1:25701 -runs 3 -mix watch -film 8e605cbe-f728-41ae-9192-8d51b514f941 -workers 1 -requests 2000
+# loadgen mix=watch workers=1 requests=2000 runs=3 go=go1.26.0 cpu=2 date=2026-12-23T01:05:23Z
+run=1 workers=1 wall=3.684s ok=2000 throughput=543/s not_started=0
+  continue  n=400   err=0   mean=1.5 p50=1.4 p95=2.6 p99=3.9 max=8.1 ms
+  progress  n=1600  err=0   mean=1.9 p50=1.8 p95=3.0 p99=4.5 max=8.5 ms
+run=2 workers=1 wall=3.741s ok=2000 throughput=535/s not_started=0
+  continue  n=400   err=0   mean=1.5 p50=1.4 p95=2.3 p99=4.0 max=5.9 ms
+  progress  n=1600  err=0   mean=2.0 p50=1.8 p95=3.1 p99=5.1 max=11.5 ms
+run=3 workers=1 wall=3.454s ok=2000 throughput=579/s not_started=0
+  continue  n=400   err=0   mean=1.4 p50=1.3 p95=2.3 p99=3.6 max=4.6 ms
+  progress  n=1600  err=0   mean=1.8 p50=1.7 p95=2.7 p99=3.9 max=8.6 ms
+
+$ /tmp/orlova-kp/bin/loadgen -base http://127.0.0.1:25700 -identity http://127.0.0.1:25701 -runs 3 -mix watch -film 8e605cbe-f728-41ae-9192-8d51b514f941 -workers 8 -requests 2000
+# loadgen mix=watch workers=8 requests=2000 runs=3 go=go1.26.0 cpu=2 date=2026-12-23T01:05:45Z
+run=1 workers=8 wall=1.687s ok=2000 throughput=1185/s not_started=0
+  continue  n=400   err=0   mean=5.9 p50=4.9 p95=11.6 p99=19.3 max=55.9 ms
+  progress  n=1600  err=0   mean=6.9 p50=6.0 p95=12.3 p99=18.6 max=95.8 ms
+run=2 workers=8 wall=1.671s ok=2000 throughput=1197/s not_started=0
+  continue  n=400   err=0   mean=5.7 p50=5.1 p95=10.5 p99=13.7 max=17.8 ms
+  progress  n=1600  err=0   mean=6.9 p50=6.4 p95=11.8 p99=16.0 max=21.8 ms
+run=3 workers=8 wall=1.756s ok=2000 throughput=1139/s not_started=0
+  continue  n=400   err=0   mean=6.1 p50=5.7 p95=10.2 p99=13.5 max=24.2 ms
+  progress  n=1600  err=0   mean=7.2 p50=6.8 p95=11.7 p99=15.1 max=24.9 ms
+
+$ /tmp/orlova-kp/bin/loadgen -base http://127.0.0.1:25700 -identity http://127.0.0.1:25701 -runs 3 -mix watch -film 8e605cbe-f728-41ae-9192-8d51b514f941 -workers 32 -requests 2000
+# loadgen mix=watch workers=32 requests=2000 runs=3 go=go1.26.0 cpu=2 date=2026-12-23T01:06:00Z
+run=1 workers=32 wall=1.638s ok=2000 throughput=1221/s not_started=0
+  continue  n=400   err=0   mean=22.6 p50=21.4 p95=39.4 p99=53.1 max=63.0 ms
+  progress  n=1600  err=0   mean=26.6 p50=25.3 p95=41.3 p99=68.1 max=177.3 ms
+run=2 workers=32 wall=1.495s ok=2000 throughput=1338/s not_started=0
+  continue  n=400   err=0   mean=21.4 p50=20.6 p95=38.8 p99=47.5 max=63.2 ms
+  progress  n=1600  err=0   mean=24.2 p50=23.0 p95=40.8 p99=48.6 max=63.9 ms
+run=3 workers=32 wall=1.456s ok=2000 throughput=1374/s not_started=0
+  continue  n=400   err=0   mean=19.9 p50=19.0 p95=32.2 p99=40.3 max=46.4 ms
+  progress  n=1600  err=0   mean=23.9 p50=23.3 p95=37.7 p99=46.5 max=54.0 ms
+

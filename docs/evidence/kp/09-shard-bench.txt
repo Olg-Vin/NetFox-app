@@ -1,0 +1,53 @@
+# снято 23.12.2026 04:05:47, коммит 250ecff
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz; квота узла — 0,5 CPU
+# простой процессора за 5 с до замера: 99 %
+$ docker update --cpus 0.5 orlova-kp-bench-shard-a-1 orlova-kp-bench-shard-b-1 >/dev/null
+$ docker exec orlova-kp-bench-shard-a-1 psql -U postgres -qAtc 'ALTER SYSTEM SET track_wal_io_timing = on' -c 'SELECT pg_reload_conf()'
+t
+$ docker exec orlova-kp-bench-shard-b-1 psql -U postgres -qAtc 'ALTER SYSTEM SET track_wal_io_timing = on' -c 'SELECT pg_reload_conf()'
+t
+$ for i in $(seq 5); do for mode in one two; do /tmp/orlova-kp/bin/shard-bench -mode $mode -workers 16 -tenants 400 -duration 30s; done; done
+mode=one workers=16 tenants=400: команд 9032 за 30.1 с = 300 команд/с (shard-a 9032, shard-b 0); ошибок 268; пара команд p50=76.1 p95=268.2 p99=324.1 мс; WAL 3456 Б на команду
+  ошибка ×268: too much contention: ERROR: could not serialize access due to read/write dependencies among transactions (SQLSTATE 40001)
+  shard-a: CPU 0.50 ядра, троттлинг 97% периодов (26.9 с), WAL 0.96 МБ/с, fsync 322/с по 1.18 мс
+  shard-b: CPU 0.01 ядра, троттлинг 3% периодов (0.0 с), WAL 0.01 МБ/с, fsync 1/с по 0.35 мс
+mode=two workers=16 tenants=400: команд 14918 за 30.1 с = 496 команд/с (shard-a 7560, shard-b 7358); ошибок 177; пара команд p50=29.1 p95=192.4 p99=307.7 мс; WAL 2950 Б на команду
+  ошибка ×177: too much contention: ERROR: could not serialize access due to read/write dependencies among transactions (SQLSTATE 40001)
+  shard-a: CPU 0.44 ядра, троттлинг 64% периодов (8.9 с), WAL 0.72 МБ/с, fsync 261/с по 0.98 мс
+  shard-b: CPU 0.38 ядра, троттлинг 39% периодов (5.0 с), WAL 0.65 МБ/с, fsync 253/с по 0.78 мс
+mode=one workers=16 tenants=400: команд 8154 за 30.0 с = 272 команд/с (shard-a 8154, shard-b 0); ошибок 251; пара команд p50=80.1 p95=289.1 p99=391.3 мс; WAL 3491 Б на команду
+  ошибка ×251: too much contention: ERROR: could not serialize access due to read/write dependencies among transactions (SQLSTATE 40001)
+  shard-a: CPU 0.50 ядра, троттлинг 97% периодов (27.7 с), WAL 0.89 МБ/с, fsync 294/с по 1.29 мс
+  shard-b: CPU 0.01 ядра, троттлинг 4% периодов (0.0 с), WAL 0.01 МБ/с, fsync 1/с по 0.31 мс
+mode=two workers=16 tenants=400: команд 18624 за 30.2 с = 618 команд/с (shard-a 9476, shard-b 9148); ошибок 189; пара команд p50=24.8 p95=158.3 p99=249.9 мс; WAL 2929 Б на команду
+  ошибка ×189: too much contention: ERROR: could not serialize access due to read/write dependencies among transactions (SQLSTATE 40001)
+  shard-a: CPU 0.44 ядра, троттлинг 62% периодов (7.9 с), WAL 0.87 МБ/с, fsync 320/с по 0.84 мс
+  shard-b: CPU 0.40 ядра, троттлинг 44% периодов (5.0 с), WAL 0.81 МБ/с, fsync 308/с по 0.71 мс
+mode=one workers=16 tenants=400: команд 8988 за 30.2 с = 298 команд/с (shard-a 8988, shard-b 0); ошибок 264; пара команд p50=76.0 p95=267.8 p99=333.9 мс; WAL 3446 Б на команду
+  ошибка ×264: too much contention: ERROR: could not serialize access due to read/write dependencies among transactions (SQLSTATE 40001)
+  shard-a: CPU 0.50 ядра, троттлинг 96% периодов (27.7 с), WAL 0.95 МБ/с, fsync 318/с по 1.15 мс
+  shard-b: CPU 0.01 ядра, троттлинг 4% периодов (0.0 с), WAL 0.01 МБ/с, fsync 1/с по 0.22 мс
+mode=two workers=16 tenants=400: команд 14128 за 30.1 с = 470 команд/с (shard-a 7084, shard-b 7044); ошибок 155; пара команд p50=31.1 p95=205.8 p99=335.6 мс; WAL 2936 Б на команду
+  ошибка ×155: too much contention: ERROR: could not serialize access due to read/write dependencies among transactions (SQLSTATE 40001)
+  shard-a: CPU 0.45 ядра, троттлинг 73% периодов (10.8 с), WAL 0.68 МБ/с, fsync 245/с по 1.18 мс
+  shard-b: CPU 0.38 ядра, троттлинг 32% периодов (3.6 с), WAL 0.61 МБ/с, fsync 242/с по 0.70 мс
+mode=one workers=16 tenants=400: команд 7622 за 30.1 с = 253 команд/с (shard-a 7622, shard-b 0); ошибок 242; пара команд p50=85.5 p95=288.3 p99=396.8 мс; WAL 3468 Б на команду
+  ошибка ×242: too much contention: ERROR: could not serialize access due to read/write dependencies among transactions (SQLSTATE 40001)
+  shard-a: CPU 0.50 ядра, троттлинг 96% периодов (28.1 с), WAL 0.82 МБ/с, fsync 276/с по 1.37 мс
+  shard-b: CPU 0.01 ядра, троттлинг 4% периодов (0.0 с), WAL 0.01 МБ/с, fsync 1/с по 0.23 мс
+mode=two workers=16 tenants=400: команд 16216 за 30.1 с = 538 команд/с (shard-a 8128, shard-b 8088); ошибок 191; пара команд p50=26.2 p95=179.0 p99=292.0 мс; WAL 2948 Б на команду
+  ошибка ×191: too much contention: ERROR: could not serialize access due to read/write dependencies among transactions (SQLSTATE 40001)
+  shard-a: CPU 0.46 ядра, троттлинг 72% периодов (9.7 с), WAL 0.80 МБ/с, fsync 279/с по 1.00 мс
+  shard-b: CPU 0.36 ядра, троттлинг 24% периодов (3.1 с), WAL 0.69 МБ/с, fsync 276/с по 0.64 мс
+mode=one workers=16 tenants=400: команд 8918 за 30.2 с = 296 команд/с (shard-a 8918, shard-b 0); ошибок 247; пара команд p50=78.1 p95=262.0 p99=329.9 мс; WAL 3440 Б на команду
+  ошибка ×247: too much contention: ERROR: could not serialize access due to read/write dependencies among transactions (SQLSTATE 40001)
+  shard-a: CPU 0.50 ядра, троттлинг 95% периодов (27.6 с), WAL 0.94 МБ/с, fsync 315/с по 1.19 мс
+  shard-b: CPU 0.01 ядра, троттлинг 5% периодов (0.0 с), WAL 0.01 МБ/с, fsync 1/с по 0.18 мс
+mode=two workers=16 tenants=400: команд 15932 за 30.1 с = 529 команд/с (shard-a 8024, shard-b 7908); ошибок 177; пара команд p50=28.0 p95=179.4 p99=280.5 мс; WAL 2998 Б на команду
+  ошибка ×177: too much contention: ERROR: could not serialize access due to read/write dependencies among transactions (SQLSTATE 40001)
+  shard-a: CPU 0.45 ядра, троттлинг 68% периодов (9.7 с), WAL 0.79 МБ/с, fsync 276/с по 1.00 мс
+  shard-b: CPU 0.38 ядра, троттлинг 37% периодов (4.7 с), WAL 0.70 МБ/с, fsync 271/с по 0.73 мс
+
+# итог one: 5 опытов; команд/с 284 (253-300); медиана пары 79.2 мс (76.0-85.5); CPU узлов вместе 0.51 ядра; троттлинг shard-a 96%, shard-b 4%
+# итог two: 5 опытов; команд/с 530 (470-618); медиана пары 27.8 мс (24.8-31.1); CPU узлов вместе 0.83 ядра; троттлинг shard-a 68%, shard-b 35%
+$ docker update --cpus 0 orlova-kp-bench-shard-a-1 orlova-kp-bench-shard-b-1 >/dev/null

@@ -1,0 +1,25 @@
+# снято 23.12.2026 04:27:18, коммит 603039d
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 3.63 4.25 3.27
+# ожидание: стоит шард зрителя boris (shard-a); Анна пишет, boris получает 503, чтение работает у обоих
+$ docker stop orlova-kp-shard-a; echo "readyz $(probe shelf-command readyz)"
+orlova-kp-shard-a
+readyz 200
+
+$ add anna 11111111-0000-4000-8000-000000000001 22222222-0000-4000-8000-000000000005 d82f7785-d122-4103-876a-79691f2c78a4 'Призрак оперы' kp-add-0006
+HTTP 201, 0.004900 с
+{"id":"22222222-0000-4000-8000-000000000005","status":"planned","version":1}
+
+$ add boris 11111111-0000-4000-8000-00000000000b 22222222-0000-4000-8000-00000000000c ada4d8dd-5026-47d1-9e4d-6c29b1fd3c5b Генерал kp-add-b001
+HTTP 503, 0.001136 с
+{"code":"unavailable"}
+
+$ api boris GET /api/shelf/v1/shelves/11111111-0000-4000-8000-00000000000b/summary
+HTTP 200, 0.002648 с
+{"planned":0,"watched":0,"has_open":false}
+
+$ docker start orlova-kp-shard-a; for i in $(seq 20); do r=$(add boris 11111111-0000-4000-8000-00000000000b 22222222-0000-4000-8000-00000000000c ada4d8dd-5026-47d1-9e4d-6c29b1fd3c5b Генерал kp-add-b001); echo "$r" | head -n 1; [[ $r == 'HTTP 201'* ]] && break; sleep 1; done; echo "$r" | tail -n 1
+orlova-kp-shard-a
+HTTP 503, 0.004330 с
+HTTP 201, 0.015650 с
+{"id":"22222222-0000-4000-8000-00000000000c","status":"planned","version":1}
+

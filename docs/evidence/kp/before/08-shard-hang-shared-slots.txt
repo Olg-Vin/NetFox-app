@@ -1,0 +1,38 @@
+# снято 23.12.2026 04:00:25, коммит 66656a1
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 1.21 0.93 1.73
+# ожидание: зрители зависшего shard-a получают 503, зрители shard-b пишут как обычно; после возвращения shard-a повтор с тем же ключом проходит, двойных полок нет
+$ load shards < $WORK/shards; sleep 11
+зрителей: {'shard-a': 17, 'shard-b': 7}
+
+$ load flow 5 20 4
+shard-a:  100 из  100 — 201                      медиана      4 мс, дольше всех     31 мс
+shard-b:   20 из   20 — 201                      медиана      6 мс, дольше всех     30 мс
+
+$ docker pause orlova-kp-shard-a; date +%T
+orlova-kp-shard-a
+04:00:52
+
+$ load flow 20 20 4; echo "readyz $(probe shelf-command readyz)"
+shard-a:  222 из  400 — 503 unavailable          медиана   3002 мс, дольше всех   3006 мс
+shard-a:  178 из  400 — 503 busy                 медиана      1 мс, дольше всех      4 мс
+shard-b:   49 из   80 — 503 busy                 медиана      1 мс, дольше всех      5 мс
+shard-b:   31 из   80 — 201                      медиана      4 мс, дольше всех      8 мс
+readyz 200
+
+$ docker unpause orlova-kp-shard-a; date +%T; sleep 3
+orlova-kp-shard-a
+04:01:15
+
+$ load retry
+shard-a 201: 400
+shard-b 201: 49
+повторено с прежним ключом: 449
+
+$ load flow 5 20 4
+shard-a:  100 из  100 — 201                      медиана      4 мс, дольше всех     10 мс
+shard-b:   20 из   20 — 201                      медиана      5 мс, дольше всех      9 мс
+
+$ once
+shard-a: полок 600, записей журнала 600
+shard-b: полок 120, записей журнала 120
+

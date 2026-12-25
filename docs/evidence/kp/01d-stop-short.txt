@@ -1,0 +1,38 @@
+# снято 23.12.2026 04:11:42, коммит 250ecff
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 6.29 5.05 3.10
+# расчёт: осталось 2,5 с, пауза 0, ожидание 1 с: не хватает 1,5 с
+# ожидание: код выхода 1 через 1 с, клиент получает 503 от шлюза, заказ остаётся в charging; после запуска сверка находит списание и доводит заказ до completed, списание одно
+$ experiment boris kp-stop-short-1
+запрос отправлен 0,5 с назад; 04:11:44.076 SIGTERM
++4 мс: livez 000, readyz 000
++525 мс: livez 000, readyz 000
+процесс вышел через 1008 мс, код выхода 1
+ответ клиенту: HTTP 503, 1.505534 с {"status":503,"code":"upstream_unavailable","title":"Сервис временно недоступен, попробуйте ещё раз"} 
+
+$ journal 2
+{"time":"04:11:44.078","msg":"draining","active":1}
+{"time":"04:11:45.078","msg":"shutdown budget exhausted","active":1,"grace":"1s"}
+billing: shutdown: context deadline exceeded
+
+$ order kp-stop-short-1
+charging | 1 списание
+
+$ for i in $(seq 25); do s=$(order kp-stop-short-1); echo "+$i с: $s"; [[ $s == completed* ]] && break; sleep 1; done
++1 с: charging | 1 списание
++2 с: charging | 1 списание
++3 с: charging | 1 списание
++4 с: charging | 1 списание
++5 с: charging | 1 списание
++6 с: charging | 1 списание
++7 с: charging | 1 списание
++8 с: charging | 1 списание
++9 с: charging | 1 списание
++10 с: completed | 1 списание
+
+$ slow boris kp-stop-short-1
+HTTP 200, 0.003876 с
+{"id":"e7795a37-2819-4091-8874-e67bc355139e","kind":"purchase","title_id":"c167ef85-511e-4529-942d-171504605566","title_name":"Метрополис","amount_kopecks":19900,"status":"completed","card_last4":"0259","created_at":"2026-12-23T04:11:43.586013Z","updated_at":"2026-12-23T04:11:55.303201Z"}
+
+$ order kp-stop-short-1
+completed | 1 списание
+

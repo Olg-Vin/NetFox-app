@@ -1,0 +1,36 @@
+# снято 23.12.2026 04:17:31, коммит 250ecff
+$ tests services/billing -v -run 'TestOrder' ./internal/core
+--- PASS: TestOrderInvariants (0.00s)
+    --- PASS: TestOrderInvariants/покупка_фильма (0.00s)
+    --- PASS: TestOrderInvariants/подписка (0.00s)
+    --- PASS: TestOrderInvariants/подарок (0.00s)
+    --- PASS: TestOrderInvariants/покупка_без_фильма (0.00s)
+    --- PASS: TestOrderInvariants/и_фильм,_и_тариф (0.00s)
+    --- PASS: TestOrderInvariants/подписка_с_фильмом (0.00s)
+    --- PASS: TestOrderInvariants/нулевая_сумма (0.00s)
+    --- PASS: TestOrderInvariants/отрицательная_сумма (0.00s)
+    --- PASS: TestOrderInvariants/платный_подарок (0.00s)
+    --- PASS: TestOrderInvariants/новый_заказ_сразу_оплачен (0.00s)
+    --- PASS: TestOrderInvariants/без_зрителя (0.00s)
+--- PASS: TestOrderMoves (0.00s)
+PASS
+ok  	plenka/billing/internal/core	1.014s
+
+$ tests tools -v ./archtest
+--- PASS: TestServicesAreIsolated (0.02s)
+--- PASS: TestShelfReadAndWriteAreSeparate (0.00s)
+    arch_test.go:138: plenka/identity/internal/core      пакетов в графе 125, инфраструктуры нет
+    arch_test.go:138: plenka/catalog/internal/core       пакетов в графе 121, инфраструктуры нет
+    arch_test.go:138: plenka/billing/internal/core       пакетов в графе 117, инфраструктуры нет
+    arch_test.go:138: plenka/playback/internal/core      пакетов в графе 118, инфраструктуры нет
+    arch_test.go:138: plenka/identity/internal/usecase   пакетов в графе 127, инфраструктуры нет
+    arch_test.go:138: plenka/catalog/internal/usecase    пакетов в графе 123, инфраструктуры нет
+    arch_test.go:138: plenka/billing/internal/usecase    пакетов в графе 127, инфраструктуры нет
+    arch_test.go:138: plenka/playback/internal/usecase   пакетов в графе 125, инфраструктуры нет
+    arch_test.go:138: plenka/shelf/internal/shelf        пакетов в графе 116, инфраструктуры нет
+    arch_test.go:138: plenka/shelf/internal/command      пакетов в графе 117, инфраструктуры нет
+    arch_test.go:138: plenka/shelf/internal/query        пакетов в графе 116, инфраструктуры нет
+--- PASS: TestDomainHasNoInfrastructureTransitively (0.58s)
+PASS
+ok  	plenka/tools/archtest	1.621s
+

@@ -1,0 +1,15 @@
+# снято 23.12.2026 01:30:57, коммит cf0da36
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.10GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 7.92 5.60 4.98
+# длинный прогон при 32 потоках; доля процессора по /proc от конца подготовки до конца прогона, 200 % — вся машина
+# простой процессора за 5 с до замера: 70 %
+$ measure /tmp/orlova-kp/bin/loadgen -base http://127.0.0.1:25700 -identity http://127.0.0.1:25701 -mix watch -film b3cd71a2-6e35-4847-9e4e-ccf46009cb6f -workers 32 -requests 40000 -runs 1 -timeout 120s
+  postgres   41.4 %
+  playback   25.6 %
+  gateway    23.7 %
+  loadgen     9.6 %
+  java        4.1 %
+  простой     2.8 %
+run=1 workers=32 wall=40.411s ok=40000 throughput=990/s not_started=0
+  continue  n=8000  err=0   mean=27.0 p50=25.2 p95=48.0 p99=62.7 max=130.4 ms
+  progress  n=32000 err=0   mean=33.5 p50=31.3 p95=59.5 p99=76.8 max=142.9 ms
+

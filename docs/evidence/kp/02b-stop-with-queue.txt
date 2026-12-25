@@ -1,0 +1,46 @@
+# снято 23.12.2026 03:08:10, коммит 1bf9006
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 5.85 2.70 2.49
+# ожидание: billing выходит, не дожидаясь пустой очереди; события остаются в таблице, аренда с них снята; после запуска уходят все сразу, повторы отсекает inbox
+$ docker pause orlova-kp-kafka
+orlova-kp-kafka
+
+$ load 200
+# loadgen mix=checkout workers=8 requests=200 runs=1 go=go1.26.0 cpu=2 date=2026-12-23T03:08:11Z
+# подготовка закончена
+run=1 workers=8 wall=2.059s ok=200 throughput=97/s not_started=0
+  checkout  n=200   err=0   mean=82.0 p50=72.8 p95=153.3 p99=205.2 max=222.7 ms
+
+$ echo "в очереди $(depth), из них в аренде $(leased)"
+в очереди 400, из них в аренде 2
+
+$ s=$(date +%s%N); stop billing; echo "остановка заняла $(( ($(date +%s%N) - s) / 1000000 )) мс"
+billing: код выхода 0
+остановка заняла 3012 мс
+
+$ echo "в очереди $(depth), из них в аренде $(leased)"
+в очереди 400, из них в аренде 0
+
+$ docker unpause orlova-kp-kafka; sleep 2; date +%T.%1N
+orlova-kp-kafka
+03:08:25.6
+
+$ for i in $(seq 240); do n=$(depth); [ $((i % 8)) = 1 ] && echo "$(date +%T.%1N) в очереди $n, из них в аренде $(leased)"; [ "$n" = 0 ] && break; sleep 0.25; done; echo "$(date +%T.%1N) в очереди $n"
+03:08:26.3 в очереди 0, из них в аренде 0
+03:08:26.5 в очереди 0
+
+$ caught; totals
+лента догнала очередь через 0 с
+событий billing.outbox 3382, неотправленных 0; отметок inbox в playback 3382; заказов в billing 1691, в ленте 1691, из них completed 1691
+
+$ sql pg "SELECT 'после запуска отправлено ' || count(*) || ' событий, от первого до последнего ' || round(extract(epoch FROM max(sent_at) - min(sent_at))::numeric, 1) || ' с' FROM billing.outbox WHERE sent_at > (SELECT max(created_at) FROM billing.outbox)"
+после запуска отправлено 400 событий, от первого до последнего 0.4 с
+
+$ group playback
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+catalog.titles.v1 0 4 4 0
+catalog.titles.v1 1 6 6 0
+catalog.titles.v1 2 6 6 0
+billing.orders.v1 2 1135 1135 0
+billing.orders.v1 1 1174 1174 0
+billing.orders.v1 0 1078 1078 0
+

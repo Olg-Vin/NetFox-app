@@ -1,0 +1,16 @@
+# снято 23.12.2026 04:17:41, коммит 250ecff
+$ tests services/playback -v -run TestNegative .
+--- PASS: TestNegativeOtherViewerReadsNothing (0.14s)
+--- PASS: TestNegativeCannotWriteForAnother (0.14s)
+--- PASS: TestNegativeNoContextSeesNothing (0.21s)
+--- PASS: TestNegativeAnonymousRejectedBeforeDB (0.18s)
+--- PASS: TestNegativeDataRoleCannotDisableRLS (0.18s)
+--- PASS: TestNegativePartitionsDoNotBypassRLS (0.22s)
+PASS
+ok  	plenka/playback	2.092s
+
+$ tests tools -v ./isolation
+--- PASS: TestServiceRolesCannotTouchForeignSchemas (0.38s)
+PASS
+ok  	plenka/tools/isolation	1.400s
+

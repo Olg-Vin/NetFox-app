@@ -1,0 +1,29 @@
+# снято 23.12.2026 04:17:50, коммит 250ecff
+$ tests services/playback -v -run 'OrderFeed|ForeignUser' .
+--- PASS: TestOrderFeedRedelivery (0.19s)
+--- PASS: TestOrderFeedCrashAfterCommit (0.13s)
+--- PASS: TestOrderFeedRejectsBrokenEvent (0.17s)
+--- PASS: TestOrderFeedIsolatedByRLS (0.15s)
+--- PASS: TestForeignUserForExistingOrderGoesToDLQ (0.14s)
+PASS
+ok  	plenka/playback	1.817s
+
+$ tests kit -v -run 'Poison|CrashAfterCommitRereads|RepeatedDelivery|DeadlineExceeded|Silent' ./bus
+--- PASS: TestPoisonPillGoesToDLQ (14.11s)
+    bus_test.go:376: смещения доставок: [0 1 2 3 4 5]
+    bus_test.go:377: статусы обработчика: [processed duplicate duplicate duplicate duplicate duplicate]
+    bus_test.go:388: в базе: inbox=1, эффектов=1
+--- PASS: TestRepeatedDeliveryOffsetsAndDuplicates (3.18s)
+    bus_test.go:454: запуск 1: смещение 0 → processed
+    bus_test.go:454: запуск 2: смещение 0 → duplicate
+    bus_test.go:454: запуск 2: смещение 1 → processed
+--- PASS: TestCrashAfterCommitRereadsSameOffset (0.20s)
+    bus_test.go:495: calls = [db db db db]
+    bus_test.go:516: после восстановления базы: смещение 0, событие то же: true
+--- PASS: TestDeadlineExceededIsNotAContractError (4.00s)
+    hang_test.go:89: брокер молчит: kafka: no answer from broker in time через 501ms
+    hang_test.go:115: в топике: [до событие событие]
+--- PASS: TestPublishReturnsWhenBrokerIsSilent (0.59s)
+PASS
+ok  	plenka/kit/bus	23.097s
+

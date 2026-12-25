@@ -1,0 +1,47 @@
+# снято 23.12.2026 04:20:15, коммит 250ecff
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 4.67 2.45 2.42
+# каждая покупка — новый зритель, все покупают один фильм
+# после серии ждём ленту и считаем задержку событий этой серии: от записи в outbox до отметки inbox в playback
+# простой процессора за 5 с до замера: 95 %
+$ /tmp/orlova-kp/bin/loadgen -base http://127.0.0.1:25700 -identity http://127.0.0.1:25701 -runs 3 -mix checkout -paid 3b9facf2-dc7b-4c51-8719-9d89cc1dd931 -workers 1 -requests 1000 -timeout 120s
+# loadgen mix=checkout workers=1 requests=1000 runs=3 go=go1.26.0 cpu=2 date=2026-12-23T04:20:20Z
+# подготовка закончена
+run=1 workers=1 wall=10.317s ok=1000 throughput=97/s not_started=0
+  checkout  n=1000  err=0   mean=10.3 p50=9.1 p95=19.9 p99=25.7 max=65.0 ms
+run=2 workers=1 wall=10.54s ok=1000 throughput=95/s not_started=0
+  checkout  n=1000  err=0   mean=10.5 p50=9.7 p95=17.8 p99=23.4 max=36.4 ms
+run=3 workers=1 wall=11.502s ok=1000 throughput=87/s not_started=0
+  checkout  n=1000  err=0   mean=11.5 p50=10.5 p95=21.1 p99=26.7 max=36.6 ms
+
+$ caught; delay 1200
+событий 6000, в секунду 185; задержка ленты, мс: p50 43, p95 125, макс 262
+
+$ /tmp/orlova-kp/bin/loadgen -base http://127.0.0.1:25700 -identity http://127.0.0.1:25701 -runs 3 -mix checkout -paid 3b9facf2-dc7b-4c51-8719-9d89cc1dd931 -workers 8 -requests 1000 -timeout 120s
+# loadgen mix=checkout workers=8 requests=1000 runs=3 go=go1.26.0 cpu=2 date=2026-12-23T04:22:06Z
+# подготовка закончена
+run=1 workers=8 wall=5.432s ok=1000 throughput=184/s not_started=0
+  checkout  n=1000  err=0   mean=43.4 p50=41.1 p95=67.7 p99=93.7 max=173.7 ms
+run=2 workers=8 wall=4.471s ok=1000 throughput=224/s not_started=0
+  checkout  n=1000  err=0   mean=35.7 p50=35.3 p95=48.5 p99=54.2 max=76.1 ms
+run=3 workers=8 wall=4.684s ok=1000 throughput=213/s not_started=0
+  checkout  n=1000  err=0   mean=37.4 p50=35.6 p95=56.6 p99=66.6 max=85.0 ms
+
+$ caught; delay 7200
+событий 6000, в секунду 412; задержка ленты, мс: p50 6416, p95 10703, макс 11739
+
+$ /tmp/orlova-kp/bin/loadgen -base http://127.0.0.1:25700 -identity http://127.0.0.1:25701 -runs 3 -mix checkout -paid 3b9facf2-dc7b-4c51-8719-9d89cc1dd931 -workers 32 -requests 1000 -timeout 120s
+# loadgen mix=checkout workers=32 requests=1000 runs=3 go=go1.26.0 cpu=2 date=2026-12-23T04:23:39Z
+# подготовка закончена
+run=1 workers=32 wall=4.725s ok=1000 throughput=212/s not_started=0
+  checkout  n=1000  err=0   mean=150.4 p50=144.3 p95=204.8 p99=302.1 max=372.4 ms
+run=2 workers=32 wall=5.678s ok=1000 throughput=176/s not_started=0
+  checkout  n=1000  err=0   mean=180.6 p50=185.6 p95=244.2 p99=265.9 max=300.7 ms
+run=3 workers=32 wall=6.75s ok=1000 throughput=148/s not_started=0
+  checkout  n=1000  err=0   mean=214.7 p50=211.6 p95=291.1 p99=325.4 max=352.3 ms
+
+$ caught; delay 13209
+событий 6000, в секунду 350; задержка ленты, мс: p50 9133, p95 14759, макс 15980
+
+$ volume
+заказов 109600, покупок 109000, подписок 600, событий outbox 19200, строк прогресса 480, лента заказов 9600, аккаунтов 9601
+

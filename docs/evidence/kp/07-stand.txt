@@ -1,0 +1,61 @@
+# снято 23.12.2026 04:29:31, коммит ef0392f, чистая копия репозитория
+$ git clone -q /home/claude/work/zamanov/repos/plenka /tmp/netfox-clean.rkpRKo/plenka && ls /tmp/netfox-clean.rkpRKo/plenka/frontend | grep -c -E 'dist|node_modules'
+0
+
+# scripts/kp/stand.sh поднял систему за 62 с, вместе со сборкой
+$ sed -n '/^сервисы/,$p' /tmp/netfox-clean.rkpRKo/stand.log
+сервисы: identity 200  catalog 200  billing 200  playback 200  shelf-command 200  shelf-query 200  gateway 200  
+интерфейс       http://localhost:25780
+шлюз            http://127.0.0.1:25700, «Полки» — http://127.0.0.1:25700/api/shelf/v1
+администратор   admin@netfox.local / admin12345
+зритель         anna@netfox.local / parol-2026-anna
+журналы         /tmp/orlova-kp/run.0OHh0p/logs
+Ctrl+C — остановить и убрать
+
+$ req http://localhost:25780/ | grep -o '<title>.*</title>'
+<title>NetFox — онлайн-кинотеатр</title>
+
+$ req -X POST http://localhost:25780/api/auth/login -d '{"email":"anna@netfox.local","password":"parol-2026-anna"}'
+{"id":"255b4d69-202a-43f3-bcd1-f21e0259c519","email":"anna@netfox.local","display_name":"anna","birth_date":"1990-01-01","role":"viewer","created_at":"2026-12-23T04:30:21.36056Z","revision":1}
+
+HTTP 200
+
+$ curl --noproxy '*' -s -b /tmp/netfox-clean.rkpRKo/cookie 'http://localhost:25780/api/titles?limit=50' | jq '.items | length'
+16
+
+$ req -X POST http://localhost:25780/api/billing/checkout -H 'Idempotency-Key: stand-buy-1' -d '{"kind":"purchase","title_id":"e576b11a-62aa-44d3-abe7-98aef8406b84","card_number":"4242424242424242"}'
+{"id":"661dcb5a-e580-47e1-89a9-31d5550ef0ff","kind":"purchase","title_id":"e576b11a-62aa-44d3-abe7-98aef8406b84","title_name":"Метрополис","amount_kopecks":19900,"status":"completed","card_last4":"4242","created_at":"202
+
+HTTP 201
+
+$ req -X POST http://localhost:25780/api/playback/start -d '{"title_id":"e576b11a-62aa-44d3-abe7-98aef8406b84"}'
+{"stream_url":"/api/playback/stream/MjU1YjRkNjktMjAyYS00M2YzLWJjZDEtZjIxZTAyNTljNTE5fGU1NzZiMTFhLTYyYWEtNDRkMy1hYmU3LTk4YWVmODQwNmI4NHwxNzk4MDE0NjMzfHNhbXBsZS5tcDQ.D_JEhxCqUnr2XpM5jt20DQAMNuSHkDfiIO4ko-h3A7c","resume_at_sec":0,"du
+
+HTTP 200
+
+$ req -X POST http://localhost:25780/api/shelf/v1/shelves -H 'Idempotency-Key: stand-shelf-1' -d '{"shelf_id":"11111111-0000-4000-8000-0000000000aa","name":"На вечер","max_planned":5}'
+{"id":"11111111-0000-4000-8000-0000000000aa","version":1}
+
+HTTP 201
+
+$ req -X POST http://localhost:25780/api/shelf/v1/shelves/11111111-0000-4000-8000-0000000000aa/items -H 'Idempotency-Key: stand-item-1' -d '{"item_id":"22222222-0000-4000-8000-0000000000aa","title_id":"e576b11a-62aa-44d3-abe7-98aef8406b84","title_name":"Метрополис"}'
+{"id":"22222222-0000-4000-8000-0000000000aa","status":"planned","version":1}
+
+HTTP 201
+
+$ sleep 2; req 'http://localhost:25780/api/shelf/v1/items/22222222-0000-4000-8000-0000000000aa?min_version=1'
+{"item_id":"22222222-0000-4000-8000-0000000000aa","shelf_id":"11111111-0000-4000-8000-0000000000aa","title_id":"e576b11a-62aa-44d3-abe7-98aef8406b84","title_name":"Метрополис","status":"planned","priority":3,"version":1}
+
+HTTP 200
+
+$ req -X POST http://localhost:25780/api/auth/register -d '{"email":"new@netfox.local","password":"parol-2026-new","display_name":"new","birth_date":"1990-01-01"}' | tail -n 1; /tmp/netfox-clean.rkpRKo/plenka/scripts/kp/stand.sh place new@netfox.local
+HTTP 201
+new@netfox.local: бакет 58, shard-a, версия топологии 3
+команды «Полок» заработают через 10 с
+
+$ kill -INT -26980; wait 26980; docker ps -a --format '{{.Names}}' | grep -c orlova-kp-; for p in 25700 25703 25780; do curl --noproxy '*' -s -o /dev/null -w "порт $p: %{http_code}\n" http://127.0.0.1:$p/; done
+0
+порт 25700: 000
+порт 25703: 000
+порт 25780: 000
+

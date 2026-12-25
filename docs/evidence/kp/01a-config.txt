@@ -1,0 +1,29 @@
+# снято 23.12.2026 04:11:35, коммит 250ecff
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 6.31 5.03 3.08
+# ожидание: сервис не запускается, код выхода 1, в тексте — имя переменной и причина
+$ SHUTDOWN_TIMEOUT=0s /tmp/orlova-kp/bin/billing; echo "код выхода $?"
+billing: DATABASE_URL is required
+SHUTDOWN_TIMEOUT: 0s is out of range [100ms, 1m0s]
+код выхода 1
+
+$ SHUTDOWN_TIMEOUT=-5s /tmp/orlova-kp/bin/billing; echo "код выхода $?"
+billing: DATABASE_URL is required
+SHUTDOWN_TIMEOUT: -5s is out of range [100ms, 1m0s]
+код выхода 1
+
+$ SHUTDOWN_TIMEOUT=10 /tmp/orlova-kp/bin/billing; echo "код выхода $?"
+billing: DATABASE_URL is required
+SHUTDOWN_TIMEOUT: time: missing unit in duration "10"
+код выхода 1
+
+$ SHUTDOWN_TIMEOUT=2m /tmp/orlova-kp/bin/billing; echo "код выхода $?"
+billing: DATABASE_URL is required
+SHUTDOWN_TIMEOUT: 2m0s is out of range [100ms, 1m0s]
+код выхода 1
+
+$ DATABASE_URL= INTERNAL_KEY= SHUTDOWN_TIMEOUT=скоро /tmp/orlova-kp/bin/billing; echo "код выхода $?"
+billing: DATABASE_URL is required
+INTERNAL_KEY is required
+SHUTDOWN_TIMEOUT: time: invalid duration "\xd1\x81\xd0\xba\xd0\xbe\xd1\x80\xd0\xbe"
+код выхода 1
+

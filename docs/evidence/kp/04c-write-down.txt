@@ -1,0 +1,48 @@
+# снято 23.12.2026 04:27:04, коммит 603039d
+# стенд: 2 CPU Intel(R) Xeon(R) Processor @ 2.30GHz, 8023 МБ памяти; go1.26.0, PostgreSQL 16.16, Kafka 3.8.0; средняя загрузка перед опытом 4.49 4.43 3.32
+# ожидание: сервис команд и все базы записи остановлены; карточка, список и сводка отвечают, команда — 503
+$ stop shelf-command; docker stop orlova-kp-shard-a orlova-kp-shard-b orlova-kp-cmd
+shelf-command: код выхода 0
+orlova-kp-shard-a
+orlova-kp-shard-b
+orlova-kp-cmd
+
+$ procs
+shelf-command 000
+shelf-query 200
+orlova-kp-cmd exited
+orlova-kp-kafka running
+orlova-kp-query running
+orlova-kp-shard-a exited
+orlova-kp-shard-b exited
+
+$ card anna 22222222-0000-4000-8000-000000000001 2
+HTTP 200, 0.002696 с
+{"item_id":"22222222-0000-4000-8000-000000000001","shelf_id":"11111111-0000-4000-8000-000000000001","title_id":"ada4d8dd-5026-47d1-9e4d-6c29b1fd3c5b","title_name":"Генерал","status":"watched","priority":3,"version":2}
+
+$ api anna GET '/api/shelf/v1/shelves/11111111-0000-4000-8000-000000000001/items?limit=1'
+HTTP 200, 0.002229 с
+{"items":[{"item_id":"22222222-0000-4000-8000-000000000001","shelf_id":"11111111-0000-4000-8000-000000000001","title_id":"ada4d8dd-5026-47d1-9e4d-6c29b1fd3c5b","title_name":"Генерал","status":"watched","priority":3,"version":2}],"next_after":"22222222-0000-4000-8000-000000000001","projection":"v1"}
+
+$ api anna GET /api/shelf/v1/shelves/11111111-0000-4000-8000-000000000001/summary
+HTTP 200, 0.001854 с
+{"planned":2,"watched":1,"has_open":true}
+
+$ watched anna 22222222-0000-4000-8000-000000000002 1 kp-watch-0002
+HTTP 503, 0.000935 с
+{"status":503,"code":"upstream_unavailable","title":"Сервис временно недоступен, попробуйте ещё раз"}
+
+$ docker start orlova-kp-cmd orlova-kp-shard-a orlova-kp-shard-b
+orlova-kp-cmd
+orlova-kp-shard-a
+orlova-kp-shard-b
+
+# сервис готов, когда подключён первый шард; второй подключается следом, поэтому повторяем с тем же ключом
+$ for i in $(seq 20); do r=$(watched anna 22222222-0000-4000-8000-000000000002 1 kp-watch-0002); echo "$r" | head -n 1; [[ $r == 'HTTP 200'* ]] && break; sleep 0.5; done; echo "$r" | tail -n 1
+HTTP 503, 0.001655 с
+HTTP 503, 0.002754 с
+HTTP 503, 0.001314 с
+HTTP 503, 0.001157 с
+HTTP 200, 0.012022 с
+{"id":"22222222-0000-4000-8000-000000000002","status":"watched","version":2}
+
