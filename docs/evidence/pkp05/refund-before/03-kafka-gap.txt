@@ -1,0 +1,18 @@
+# Kafka недоступна (docker pause), возврат проходит в billing, событие ждёт в outbox. U=0a000000-0000-4000-8000-000000000530
+$ buy $U $FILM | cut -c1-3; starts gap $U
+201
+копия 1: 15:50:23.289 gap  200 via=purchase                 11 ms
+копия 2: 15:50:23.373 gap  200 via=purchase                 12 ms
+
+$ docker pause orlova-nf-kafka; refund $U; sleep 3; starts gap $U
+orlova-nf-kafka
+ refunded 200
+копия 1: 15:50:26.686 gap  200 via=purchase                  7 ms
+копия 2: 15:50:26.763 gap  200 via=purchase                  8 ms
+
+$ docker unpause orlova-nf-kafka; for i in $(seq 300); do [ "$(feed $U)" = 'refunded 4' ] && break; sleep 0.2; done; feed $U; sleep 3; starts gap $U
+orlova-nf-kafka
+refunded 4
+копия 1: 15:50:30.134 gap  200 via=purchase                  7 ms
+копия 2: 15:50:30.208 gap  402 code=not_entitled             5 ms
+

@@ -1,0 +1,18 @@
+$ kcli kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic billing.orders.v1 --from-beginning --timeout-ms 5000 --property print.partition=true --property print.offset=true --property print.key=true 2>/dev/null | while IFS=$'\t' read -r p o k v; do echo "$p $o ${k:0:8} $(jq -r '.data | @base64d | fromjson | .status' <<< "$v")"; done | sort -t: -k2,2n -k3,3n
+Partition:0 Offset:0 e752cb9a charging
+Partition:0 Offset:1 e752cb9a completed
+Partition:0 Offset:2 e752cb9a refunding
+Partition:0 Offset:3 e752cb9a refunded
+Partition:0 Offset:4 70c2b45d charging
+Partition:0 Offset:5 70c2b45d completed
+Partition:0 Offset:6 70c2b45d refunding
+Partition:0 Offset:7 70c2b45d refunded
+Partition:2 Offset:0 eba338c8 charging
+Partition:2 Offset:1 eba338c8 completed
+Partition:2 Offset:2 eba338c8 refunding
+Partition:2 Offset:3 eba338c8 refunded
+Partition:2 Offset:4 6c07eb0c charging
+Partition:2 Offset:5 6c07eb0c completed
+Partition:2 Offset:6 6c07eb0c refunding
+Partition:2 Offset:7 6c07eb0c refunded
+

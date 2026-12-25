@@ -1,0 +1,23 @@
+$ CRASH_AFTER_DB_COMMIT=1 bin/command-worker > worker-crash.log 2>&1 & W=$!; sleep 6; bin/gift-producer -user 0a000000-0000-4000-8000-000000000001 -title 7e57f11a-0000-4000-8000-000000000006 -id gift-2041 -reason 'обращение 2041'; wait $W; echo "exit code: $?"
+sent command_id=gift-2041 partition=0 offset=0
+exit code: 17
+
+$ grep -o '"msg":"\(command handled\|CRASH\).*' worker-crash.log
+"msg":"command handled","svc":"billing-command-worker","command_id":"gift-2041","partition":0,"offset":0,"duplicate":false,"order_id":"56e70c10-eccd-4a06-bb0d-3a295ab9cc97","rejected":""}
+"msg":"CRASH_AFTER_DB_COMMIT: exit before offset commit","svc":"billing-command-worker","partition":0,"offset":0}
+
+$ docker exec orlova-test-pg-1 psql -U postgres -d plenka6 -Atc "SELECT 'command_inbox='||(SELECT count(*) FROM billing.command_inbox WHERE message_id='gift-2041')||' orders='||(SELECT count(*) FROM billing.orders WHERE idem_key='gift:gift-2041')||' purchases='||(SELECT count(*) FROM billing.purchases WHERE user_id='0a000000-0000-4000-8000-000000000001')||' outbox='||(SELECT count(*) FROM billing.outbox WHERE body->>'causation_id'='gift-2041')"
+command_inbox=1 orders=1 purchases=1 outbox=1
+
+$ grep -o '"msg":"command handled".*' worker-2.log
+"msg":"command handled","svc":"billing-command-worker","command_id":"gift-2041","partition":0,"offset":0,"duplicate":true,"order_id":"","rejected":""}
+
+$ docker exec orlova-test-pg-1 psql -U postgres -d plenka6 -Atc "SELECT 'command_inbox='||(SELECT count(*) FROM billing.command_inbox WHERE message_id='gift-2041')||' orders='||(SELECT count(*) FROM billing.orders WHERE idem_key='gift:gift-2041')||' purchases='||(SELECT count(*) FROM billing.purchases WHERE user_id='0a000000-0000-4000-8000-000000000001')||' outbox='||(SELECT count(*) FROM billing.outbox WHERE body->>'causation_id'='gift-2041')"
+command_inbox=1 orders=1 purchases=1 outbox=1
+
+$ docker exec orlova-test-kafka-1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group billing-commands 2>/dev/null | awk 'NF {print $2, $3, $4, $5, $6}'
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+billing.commands.v1 2 - 0 -
+billing.commands.v1 0 1 1 0
+billing.commands.v1 1 - 0 -
+

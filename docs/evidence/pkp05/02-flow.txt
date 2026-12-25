@@ -1,0 +1,37 @@
+# CARL=0a000000-0000-4000-8000-000000000501
+$ buy $CARL $FILM
+201 {"id":"6e2a678e-048a-444f-83a8-554c9c5eccc1","kind":"purchase","status":"completed","amount_kopecks":14900}
+
+# ORD=6e2a678e-048a-444f-83a8-554c9c5eccc1 (заказ Карла)
+$ psql_nf "SELECT aggregate_version, event_type, created_at::time(3), sent_at::time(3) FROM billing.outbox WHERE aggregate_id='$ORD' ORDER BY seq"
+1 order.status_changed 16:14:52.174 16:14:52.224
+2 order.status_changed 16:14:52.191 16:14:52.274
+
+# ещё пять зрителей купили фильм: 0a000000-0000-4000-8000-000000000502 … 506
+$ orders
+Partition:0 Offset:0 key=cfd4394b-77ec-4757-895c-34ad56637d5d charging 16:14:54.624
+Partition:0 Offset:1 key=cfd4394b-77ec-4757-895c-34ad56637d5d completed 16:14:54.633
+Partition:1 Offset:0 key=6e2a678e-048a-444f-83a8-554c9c5eccc1 charging 16:14:52.165
+Partition:1 Offset:1 key=6e2a678e-048a-444f-83a8-554c9c5eccc1 completed 16:14:52.181
+Partition:1 Offset:2 key=f8e93e43-cf48-4479-b9e3-0f691069c607 charging 16:14:54.720
+Partition:1 Offset:3 key=f8e93e43-cf48-4479-b9e3-0f691069c607 completed 16:14:54.728
+Partition:2 Offset:0 key=e76451e2-2696-48b0-a539-25f649bf51f8 charging 16:14:54.553
+Partition:2 Offset:1 key=e76451e2-2696-48b0-a539-25f649bf51f8 completed 16:14:54.560
+Partition:2 Offset:2 key=211772f4-6e7b-4fd3-a8c5-5c0a51fee826 charging 16:14:54.803
+Partition:2 Offset:3 key=211772f4-6e7b-4fd3-a8c5-5c0a51fee826 completed 16:14:54.809
+Partition:2 Offset:4 key=37aed0bd-6609-4ea1-b7fc-b0edeef9bca2 charging 16:14:54.879
+Partition:2 Offset:5 key=37aed0bd-6609-4ea1-b7fc-b0edeef9bca2 completed 16:14:54.886
+
+$ psql_nf "SELECT status, revision FROM playback.order_feed WHERE order_id='$ORD'"; psql_nf "SELECT count(*) AS inbox_rows FROM playback.inbox i JOIN billing.outbox o USING (event_id) WHERE o.aggregate_id='$ORD'"
+completed 2
+2
+
+$ group playback
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+catalog.titles.v1 0 1 1 0
+catalog.titles.v1 1 - 0 -
+catalog.titles.v1 2 - 0 -
+billing.orders.v1 2 6 6 0
+billing.orders.v1 1 4 4 0
+billing.orders.v1 0 2 2 0
+

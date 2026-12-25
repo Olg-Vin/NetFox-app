@@ -1,0 +1,14 @@
+$ (cd kit && TEST_KAFKA_BROKERS=localhost:39092 TEST_PG_DSN='postgres://plenka_test:plenka_test@localhost:35432/plenka_test?sslmode=disable' TEST_PG_APP_DSN='postgres://plenka_test_app:plenka_test_app@localhost:35432/plenka_test?sslmode=disable' go test -race -count=1 -v ./bus/ 2>&1) | grep -E '^(--- |ok|FAIL|PASS)'
+--- PASS: TestPoisonPillGoesToDLQ (14.11s)
+--- PASS: TestTransientErrorIsRetriedNotDropped (4.46s)
+--- PASS: TestCrashAfterCommitIsRedeliveredAndDeduplicated (0.27s)
+--- PASS: TestIsPermanent (0.00s)
+--- PASS: TestDataErrorGoesToDLQ (3.12s)
+--- PASS: TestRepeatedDeliveryOffsetsAndDuplicates (3.24s)
+--- PASS: TestCrashAfterCommitRereadsSameOffset (0.25s)
+--- PASS: TestDeadlineExceededIsNotAContractError (3.99s)
+--- PASS: TestPublishTooLargeIsFatal (2.07s)
+--- PASS: TestTailReachesEveryCopy (0.11s)
+PASS
+ok  	plenka/kit/bus	32.643s
+

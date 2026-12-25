@@ -1,0 +1,53 @@
+$ for m in kit tools services/{billing,catalog,identity,playback,gateway}; do (cd $m && go vet ./... && go test -race -count=1 ./...); done
+ok  	plenka/kit/bus	32.289s
+?   	plenka/kit/env	[no test files]
+ok  	plenka/kit/inbox	1.181s
+ok  	plenka/kit/outbox	2.323s
+?   	plenka/kit/pgkit	[no test files]
+?   	plenka/kit/pgtest	[no test files]
+ok  	plenka/kit/principal	1.010s
+?   	plenka/kit/problem	[no test files]
+ok  	plenka/kit/resil	1.009s
+?   	plenka/kit/web	[no test files]
+ok  	plenka/tools/archtest	1.024s
+ok  	plenka/tools/isolation	1.012s
+?   	plenka/tools/loadgen	[no test files]
+ok  	plenka/billing	6.704s
+?   	plenka/billing/cmd	[no test files]
+?   	plenka/billing/cmd/command-worker	[no test files]
+?   	plenka/billing/cmd/gift-producer	[no test files]
+?   	plenka/billing/cmd/outbox-latency	[no test files]
+?   	plenka/billing/cmd/outbox-relay	[no test files]
+?   	plenka/billing/internal/adapter/cmdbus	[no test files]
+?   	plenka/billing/internal/adapter/paysim	[no test files]
+?   	plenka/billing/internal/adapter/pgsql	[no test files]
+?   	plenka/billing/internal/adapter/rest	[no test files]
+?   	plenka/billing/internal/adapter/rpc	[no test files]
+?   	plenka/billing/internal/core	[no test files]
+?   	plenka/billing/internal/usecase	[no test files]
+?   	plenka/billing/migrations	[no test files]
+ok  	plenka/catalog	2.200s
+?   	plenka/catalog/cmd	[no test files]
+?   	plenka/catalog/internal/adapter/pgsql	[no test files]
+?   	plenka/catalog/internal/adapter/rest	[no test files]
+?   	plenka/catalog/internal/core	[no test files]
+?   	plenka/catalog/internal/usecase	[no test files]
+?   	plenka/catalog/migrations	[no test files]
+ok  	plenka/identity	1.332s
+?   	plenka/identity/cmd	[no test files]
+?   	plenka/identity/internal/adapter/pgsql	[no test files]
+?   	plenka/identity/internal/adapter/rest	[no test files]
+?   	plenka/identity/internal/adapter/rpc	[no test files]
+?   	plenka/identity/internal/core	[no test files]
+?   	plenka/identity/internal/usecase	[no test files]
+?   	plenka/identity/migrations	[no test files]
+ok  	plenka/playback	4.252s
+?   	plenka/playback/cmd	[no test files]
+ok  	plenka/playback/internal/adapter/access	1.023s
+?   	plenka/playback/internal/adapter/pgsql	[no test files]
+?   	plenka/playback/internal/adapter/rest	[no test files]
+?   	plenka/playback/internal/core	[no test files]
+?   	plenka/playback/internal/usecase	[no test files]
+?   	plenka/playback/migrations	[no test files]
+?   	plenka/gateway/cmd	[no test files]
+ok  	plenka/gateway/internal/edge	1.023s

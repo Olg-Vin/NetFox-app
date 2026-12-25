@@ -1,0 +1,8 @@
+$ scripts/labs/nf_play.py ann=$ANN bob=$BOB -- $FILM
+16:04:30.584 ann  200 via=purchase                 27 ms
+16:04:30.611 bob  402 code=not_entitled             5 ms
+
+$ grep '"path":"/api/playback/start"' $EV/playback.log.txt | jq -r '[.time[11:23], .status, .ms] | @tsv'
+16:04:30.609	200	16
+16:04:30.616	402	3
+

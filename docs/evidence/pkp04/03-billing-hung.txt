@@ -1,0 +1,46 @@
+# billing (pid 30085) останавливаем сигналом SIGSTOP: порт открыт, вызов принят, ответа нет
+$ kill -STOP $BPID; ps -o pid,stat,comm -p $BPID
+  PID STAT COMMAND
+30085 Tl   billing
+
+$ scripts/labs/nf_play.py ann=$ANN -- $FILM
+16:04:30.725 ann  200 via=purchase                  9 ms
+
+$ scripts/labs/nf_play.py bob=$BOB -- $FILM 10
+16:04:30.818 bob  503 code=access_unavailable     505 ms
+16:04:31.324 bob  503 code=access_unavailable     506 ms
+16:04:31.830 bob  503 code=access_unavailable     503 ms
+16:04:32.333 bob  503 code=access_unavailable     503 ms
+16:04:32.836 bob  503 code=access_unavailable     503 ms
+16:04:33.340 bob  503 code=access_unavailable     504 ms
+16:04:33.844 bob  503 code=access_unavailable       3 ms
+16:04:33.847 bob  503 code=access_unavailable       2 ms
+16:04:33.850 bob  503 code=access_unavailable       2 ms
+16:04:33.852 bob  503 code=access_unavailable       2 ms
+
+$ scripts/labs/nf_play.py ann=$ANN -- $FILM
+16:04:33.940 ann  200 via=purchase                  8 ms
+
+$ grep '"msg":"request failed"' $EV/playback.log.txt | jq -r '[.time[11:23], (.err | split(": ") | .[-1])] | @tsv'
+16:04:31.322	code = DeadlineExceeded desc = context deadline exceeded
+16:04:31.828	code = DeadlineExceeded desc = context deadline exceeded
+16:04:32.332	code = DeadlineExceeded desc = context deadline exceeded
+16:04:32.835	code = DeadlineExceeded desc = context deadline exceeded
+16:04:33.339	code = DeadlineExceeded desc = context deadline exceeded
+16:04:33.843	code = DeadlineExceeded desc = context deadline exceeded
+16:04:33.846	circuit open
+16:04:33.849	circuit open
+16:04:33.851	circuit open
+16:04:33.853	circuit open
+
+# ждём, пока решение для Ани станет несвежим: 5 мин 10 с после её первого старта
+$ while [ $(date +%s) -lt $((TA + 310)) ]; do sleep 5; done; date +%T
+16:09:44
+
+$ scripts/labs/nf_play.py ann=$ANN bob=$BOB -- $FILM
+16:09:44.353 ann  200 via=purchase                511 ms
+16:09:44.864 bob  503 code=access_unavailable       2 ms
+
+$ grep '"msg":"request failed"' $EV/playback.log.txt | tail -n 1 | jq -r '[.time[11:23], (.err | split(": ") | .[-1])] | @tsv'
+16:09:44.865	circuit open
+

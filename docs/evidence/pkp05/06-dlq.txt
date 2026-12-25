@@ -1,0 +1,27 @@
+# две записи кладём в billing.orders.v1 руками: не JSON и конверт с order_id не-UUID
+$ echo 'bad-1|{не json' | kcli kafka-console-producer.sh --bootstrap-server localhost:9092 --topic billing.orders.v1 --property parse.key=true --property key.separator='|'
+
+$ echo "bad-2|{\"id\":\"0b0b0b0b-0000-4000-8000-000000000001\",\"type\":\"order.status_changed\",\"revision\":2,\"data\":\"$BAD\"}" | kcli kafka-console-producer.sh --bootstrap-server localhost:9092 --topic billing.orders.v1 --property parse.key=true --property key.separator='|'
+
+# ERIN=0a000000-0000-4000-8000-000000000902 — обычная покупка после битых записей
+$ buy $ERIN $FILM
+201 {"id":"00a042b0-e371-4637-803b-15b1e8f4c21a","kind":"purchase","status":"completed","amount_kopecks":14900}
+
+$ grep -h '"msg":"event to DLQ"' $EV/playback.log.txt $EV/playback2.log.txt | jq -c '{time: .time[11:23], topic, offset, err}'
+{"time":"16:21:48.385","topic":"billing.orders.v1","offset":2006,"err":"permanent: bad envelope: invalid character 'Ð' looking for beginning of object key string"}
+{"time":"16:21:50.347","topic":"billing.orders.v1","offset":2007,"err":"permanent: order_id: invalid UUID length: 10"}
+
+$ kcli kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic billing.orders.v1.dlq --from-beginning --timeout-ms 5000 --property print.key=true --property print.headers=true --property print.partition=true 2>/dev/null | cut -c1-230
+Partition:1	reason:permanent: bad envelope: invalid character 'Ð' looking for beginning of object key string,group:playback,source_offset:2006	bad-1	{не json
+Partition:1	reason:permanent: order_id: invalid UUID length: 10,group:playback,source_offset:2007	bad-2	{"id":"0b0b0b0b-0000-4000-8000-000000000001","type":"order.status_changed","revision":2,"data":"eyJvcmRlcl9pZCI6Im5vdC1hLXV1aW
+
+$ psql_nf "SELECT status FROM playback.order_feed WHERE user_id='$ERIN'"; group playback
+completed
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+catalog.titles.v1 1 - 0 -
+catalog.titles.v1 2 - 0 -
+billing.orders.v1 2 2016 2016 0
+catalog.titles.v1 0 1 1 0
+billing.orders.v1 1 2008 2008 0
+billing.orders.v1 0 1994 1994 0
+

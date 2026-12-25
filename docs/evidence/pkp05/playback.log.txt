@@ -1,0 +1,9 @@
+{"time":"2026-12-22T16:14:35.54927793Z","level":"WARN","msg":"tail: waiting for kafka","svc":"playback","topic":"billing.orders.v1","err":"UNKNOWN_TOPIC_OR_PARTITION: This server does not host this topic-partition."}
+{"time":"2026-12-22T16:14:35.911784101Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:14:35.912274928Z","level":"INFO","msg":"listening","svc":"playback","addr":":18083"}
+{"time":"2026-12-22T16:15:09.452766509Z","level":"INFO","msg":"stopped","svc":"playback"}
+{"time":"2026-12-22T16:15:13.045427211Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:15:13.045809141Z","level":"INFO","msg":"listening","svc":"playback","addr":":18083"}
+{"time":"2026-12-22T16:21:48.385130033Z","level":"ERROR","msg":"event to DLQ","svc":"playback","topic":"billing.orders.v1","offset":2006,"err":"permanent: bad envelope: invalid character 'Ð' looking for beginning of object key string"}
+{"time":"2026-12-22T16:21:50.347221934Z","level":"ERROR","msg":"event to DLQ","svc":"playback","topic":"billing.orders.v1","offset":2007,"err":"permanent: order_id: invalid UUID length: 10"}
+{"time":"2026-12-22T16:22:39.656602601Z","level":"INFO","msg":"stopped","svc":"playback"}

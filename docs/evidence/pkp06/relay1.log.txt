@@ -1,0 +1,4 @@
+time=2026-12-14T00:22:24.365Z level=INFO msg="relay started" owner=relay-c452bdc5 lease=10s crash_after_publish=false
+time=2026-12-14T00:22:29.551Z level=INFO msg=published event_id=6dcab38d-d47d-4722-9bed-37fdcaebccf6 topic=order.events.v1 partition=0 offset=0
+time=2026-12-14T00:22:48.044Z level=INFO msg=published event_id=faadd625-fc89-4a4e-84bc-bee617656bc8 topic=order.events.v1 partition=1 offset=0
+time=2026-12-14T00:23:50.103Z level=INFO msg=published event_id=3ce1e68b-ea6b-4c93-93c1-9e85b65349bb topic=order.results.v1 partition=2 offset=0

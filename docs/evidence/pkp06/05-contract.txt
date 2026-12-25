@@ -1,0 +1,28 @@
+$ go run ./cmd/kafka-producer -order ord-6002 -id cmd-6002 -qty 5
+command_id=cmd-6002 order=ord-6002 partition=1 offset=1
+
+$ echo '{order: broken' | docker exec -i orlova-test-kafka-1 /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic order.commands.v1
+
+$ go run ./cmd/kafka-producer -order ord-6003 -id cmd-6003 -qty 0
+command_id=cmd-6003 order=ord-6003 partition=1 offset=2
+
+$ grep -E 'DLQ|duplicate' bin/worker2.log | tail -n 3 | cut -c31-230
+level=ERROR msg="record sent to DLQ" partition=1 offset=1 err="message id reused with different payload"
+level=ERROR msg="record sent to DLQ" partition=0 offset=1 err="decode envelope: invalid character 'o' looking for beginning of object key string"
+level=INFO msg="command handled" partition=1 offset=2 key=ord-6003 duplicate=false
+
+$ docker exec orlova-test-kafka-1 /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic order.commands.v1.dlq --from-beginning --timeout-ms 4000 --property print.headers=true 2>/dev/null | cut -c1-150
+reason:message id reused with different payload,source_offset:1	{"command_id":"cmd-6002","command_type":"order.create","aggregate_id":"ord-6002","corr
+reason:decode envelope: invalid character 'o' looking for beginning of object key string,source_offset:1	{order: broken
+
+$ docker exec orlova-test-kafka-1 /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic order.results.v1 --from-beginning --timeout-ms 4000 --property print.key=true 2>/dev/null | cut -c1-230
+cmd-6003	{"payload": {"reason": "invalid_order", "order_id": "ord-6003"}, "event_id": "3ce1e68b-ea6b-4c93-93c1-9e85b65349bb", "event_type": "order.create_rejected", "occurred_at": "2026-12-14T00:23:49.994574064Z", "aggregate_id": 
+
+$ docker exec orlova-orderflow-postgres psql -U orderflow -d orderflow -c "SELECT o.id, o.total_cents, (SELECT count(*) FROM command_inbox) inbox_rows FROM orders o ORDER BY id"
+    id    | total_cents | inbox_rows 
+----------+-------------+------------
+ ord-6001 |        3000 |          3
+ ord-6002 |        3000 |          3
+(2 rows)
+
+

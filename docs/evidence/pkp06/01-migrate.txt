@@ -1,0 +1,4 @@
+$ goose -dir migrations postgres "postgres://orderflow:orderflow-local@localhost:25433/orderflow?sslmode=disable" up
+2026/12/14 00:21:57 OK   00002_messaging.sql (11.59ms)
+2026/12/14 00:21:57 goose: successfully migrated database to version: 2
+

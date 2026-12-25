@@ -1,0 +1,13 @@
+{"time":"2026-12-22T15:49:50.434812258Z","level":"INFO","msg":"listening","svc":"playback","addr":":18084"}
+{"time":"2026-12-22T15:50:00.581400572Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":12,"req":"vm/SQ8Rn7XCsa-000002"}
+{"time":"2026-12-22T15:50:04.591801708Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":5,"req":"vm/SQ8Rn7XCsa-000003"}
+{"time":"2026-12-22T15:50:04.8033158Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":6,"req":"vm/SQ8Rn7XCsa-000004"}
+{"time":"2026-12-22T15:50:08.372596442Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":5,"req":"vm/SQ8Rn7XCsa-000005"}
+{"time":"2026-12-22T15:50:08.59232647Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":7,"req":"vm/SQ8Rn7XCsa-000006"}
+{"time":"2026-12-22T15:50:12.15341865Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":402,"ms":3,"req":"vm/SQ8Rn7XCsa-000007"}
+{"time":"2026-12-22T15:50:12.368566154Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":5,"req":"vm/SQ8Rn7XCsa-000008"}
+{"time":"2026-12-22T15:50:15.914361195Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":3,"req":"vm/SQ8Rn7XCsa-000009"}
+{"time":"2026-12-22T15:50:23.384821679Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":9,"req":"vm/SQ8Rn7XCsa-000010"}
+{"time":"2026-12-22T15:50:26.7702234Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":4,"req":"vm/SQ8Rn7XCsa-000011"}
+{"time":"2026-12-22T15:50:30.213295118Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":402,"ms":2,"req":"vm/SQ8Rn7XCsa-000012"}
+{"time":"2026-12-22T15:50:32.284502433Z","level":"INFO","msg":"stopped","svc":"playback"}

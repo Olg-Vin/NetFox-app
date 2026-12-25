@@ -1,0 +1,25 @@
+$ (cd services/playback && go test -race -count=1 -v ./internal/adapter/access/) | grep -v '^=== RUN'
+--- PASS: TestForgetDuringCheckDoesNotCacheStaleGrant (0.00s)
+--- PASS: TestDecisionCacheStaleIfError (0.00s)
+    client_test.go:166: 8 calls cut at budget 50ms, then circuit open
+--- PASS: TestBudgetThenBreakerOpens (0.41s)
+--- PASS: TestExpiredSubscriptionPlaysOnlyWhileBillingIsDown (0.00s)
+--- PASS: TestViewerCancelDoesNotOpenBreaker (0.43s)
+PASS
+ok  	plenka/playback/internal/adapter/access	1.856s
+
+$ (cd kit && go test -race -count=1 -v ./resil/) | grep -v '^=== RUN'
+--- PASS: TestPartialDegradationOpens (0.00s)
+--- PASS: TestFewCallsDoNotOpen (0.00s)
+--- PASS: TestFailedProbeReopens (0.00s)
+--- PASS: TestIgnoredOutcomeIsNeutral (0.00s)
+--- PASS: TestLateOutcomeIsIgnored (0.00s)
+PASS
+ok  	plenka/kit/resil	1.013s
+
+$ (cd services/gateway && go test -race -count=1 -v -run 'TestBulkhead|TestIdentityDown' ./internal/edge/) | grep -v '^=== RUN'
+--- PASS: TestIdentityDownIsNotAnonymous (0.00s)
+--- PASS: TestBulkhead (0.00s)
+PASS
+ok  	plenka/gateway/internal/edge	1.022s
+

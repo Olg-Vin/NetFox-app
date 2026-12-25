@@ -1,0 +1,24 @@
+$ go run ./cmd/kafka-producer -order ord-6001 -id cmd-6001
+command_id=cmd-6001 order=ord-6001 partition=0 offset=0
+
+$ docker exec orlova-orderflow-postgres psql -U orderflow -d orderflow -c "SELECT id,status,version,total_cents FROM orders ORDER BY id"
+    id    | status  | version | total_cents 
+----------+---------+---------+-------------
+ ord-6001 | PENDING |       1 |        3000
+(1 row)
+
+
+$ docker exec orlova-orderflow-postgres psql -U orderflow -d orderflow -c "SELECT id,event_type,attempts,published_at IS NOT NULL AS published FROM outbox_messages ORDER BY created_at"
+                  id                  |  event_type   | attempts | published 
+--------------------------------------+---------------+----------+-----------
+ 6dcab38d-d47d-4722-9bed-37fdcaebccf6 | order.created |        0 | t
+(1 row)
+
+
+$ docker exec orlova-orderflow-postgres psql -U orderflow -d orderflow -c "SELECT consumer_name,message_id,topic,partition_id,offset_id FROM command_inbox ORDER BY processed_at"
+  consumer_name   | message_id |       topic       | partition_id | offset_id 
+------------------+------------+-------------------+--------------+-----------
+ order-command-v1 | cmd-6001   | order.commands.v1 |            0 |         0
+(1 row)
+
+

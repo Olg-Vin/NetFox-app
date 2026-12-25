@@ -1,0 +1,7 @@
+$ cd kit && go test -race -count=1 -run TestPublishTooLargeIsFatal -v ./bus/ 2>&1 | grep -v '^=== RUN'
+    bus_test.go:546: обычное: <nil>; 2 МиБ: fatal publish error: MESSAGE_TOO_LARGE: The request included a message larger than the max message size the server will accept (uncompressed_bytes=2097155)
+    bus_test.go:556: брокер недоступен: context deadline exceeded
+--- PASS: TestPublishTooLargeIsFatal (2.07s)
+PASS
+ok  	plenka/kit/bus	3.089s
+

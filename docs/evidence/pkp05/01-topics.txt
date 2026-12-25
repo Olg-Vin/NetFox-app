@@ -1,0 +1,28 @@
+# buy, film, psql_nf, group — функции из scripts/labs/netfox_lib.sh; kcli, members, orders, lag_sum, round — из pkp05_netfox.sh
+# FILM=6b384ef6-4b51-4438-bfc9-bfc8b0a92d77 (фильм за 149 ₽)
+$ for t in catalog.titles.v1 billing.orders.v1; do kcli kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic $t | tr -s '\t ' ' '; done
+Topic: catalog.titles.v1 TopicId: OKillFTkT2a3ZvDi4P-iYA PartitionCount: 3 ReplicationFactor: 1 Configs: 
+ Topic: catalog.titles.v1 Partition: 0 Leader: 1 Replicas: 1 Isr: 1 Elr: LastKnownElr: 
+ Topic: catalog.titles.v1 Partition: 1 Leader: 1 Replicas: 1 Isr: 1 Elr: LastKnownElr: 
+ Topic: catalog.titles.v1 Partition: 2 Leader: 1 Replicas: 1 Isr: 1 Elr: LastKnownElr: 
+Topic: billing.orders.v1 TopicId: 3FwfLzvwTTWMhL7WpgHytA PartitionCount: 3 ReplicationFactor: 1 Configs: 
+ Topic: billing.orders.v1 Partition: 0 Leader: 1 Replicas: 1 Isr: 1 Elr: LastKnownElr: 
+ Topic: billing.orders.v1 Partition: 1 Leader: 1 Replicas: 1 Isr: 1 Elr: LastKnownElr: 
+ Topic: billing.orders.v1 Partition: 2 Leader: 1 Replicas: 1 Isr: 1 Elr: LastKnownElr: 
+
+$ kcli kafka-configs.sh --bootstrap-server localhost:9092 --describe --all --entity-type topics --entity-name billing.orders.v1 | grep -o ' \(retention.ms\|retention.bytes\|min.insync.replicas\|cleanup.policy\)=[^ ]*'
+ cleanup.policy=delete
+ min.insync.replicas=1
+ retention.bytes=-1
+ retention.ms=604800000
+
+$ kcli kafka-consumer-groups.sh --bootstrap-server localhost:9092 --list | sort
+billing
+billing-commands
+playback
+
+$ grep -n 'AllISRAcks\|DisableAutoCommit\|CommitRecords(' kit/bus/bus.go
+27:		kgo.RequiredAcks(kgo.AllISRAcks()),
+206:		kgo.DisableAutoCommit(),
+240:			if err := cl.CommitRecords(cctx, done...); err != nil {
+

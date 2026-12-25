@@ -1,0 +1,15 @@
+$ BIN=bin scripts/outbox-latency-series.sh
+# стенд: billing (HTTP :28083), ретранслятор внутри процесса, PostgreSQL 16 + Kafka 3.8 в Docker; 20 покупок/с, 30 с; простой 20 с; 2026-12-14
+50ms#1       checkout ok=600 err=0  events=1200  p50=30.3 p95=56.8 p99=64.9 max=82.8 avg=30.5 ms  idle: 20.9 tx/s, 3 B WAL/s
+50ms#2       checkout ok=600 err=0  events=1200  p50=28.7 p95=54.1 p99=61.3 max=70.8 avg=29.1 ms  idle: 23.3 tx/s, 22 B WAL/s
+50ms#3       checkout ok=600 err=0  events=1200  p50=28.4 p95=53.3 p99=60.6 max=73.5 avg=28.6 ms  idle: 23.2 tx/s, 33 B WAL/s
+250ms#1      checkout ok=600 err=0  events=1200  p50=127.4 p95=244.0 p99=254.5 max=266.6 avg=128.1 ms  idle: 5.0 tx/s, 16 B WAL/s
+250ms#2      checkout ok=600 err=0  events=1200  p50=128.8 p95=245.4 p99=256.3 max=291.8 avg=128.8 ms  idle: 7.5 tx/s, 7 B WAL/s
+250ms#3      checkout ok=600 err=0  events=1200  p50=127.4 p95=243.0 p99=254.9 max=261.2 avg=127.4 ms  idle: 8.3 tx/s, 14034 B WAL/s
+1000ms#1     checkout ok=600 err=0  events=1200  p50=516.8 p95=965.4 p99=1003.8 max=1022.1 avg=510.3 ms  idle: 3.5 tx/s, 267995 B WAL/s
+1000ms#2     checkout ok=600 err=0  events=1200  p50=507.8 p95=957.8 p99=997.9 max=1012.0 avg=505.7 ms  idle: 6.3 tx/s, 22051 B WAL/s
+1000ms#3     checkout ok=600 err=0  events=1200  p50=513.4 p95=963.9 p99=1005.4 max=1024.9 avg=509.7 ms  idle: 2.8 tx/s, 22 B WAL/s
+notify#1     checkout ok=600 err=0  events=1200  p50=3.3 p95=11.2 p99=19.2 max=34.9 avg=4.7 ms  idle: 1.9 tx/s, 36 B WAL/s
+notify#2     checkout ok=600 err=0  events=1200  p50=3.0 p95=8.0 p99=12.9 max=36.7 avg=3.7 ms  idle: 9.9 tx/s, 158894 B WAL/s
+notify#3     checkout ok=600 err=0  events=1200  p50=3.1 p95=10.1 p99=17.2 max=43.5 avg=4.4 ms  idle: 8.3 tx/s, 28 B WAL/s
+done

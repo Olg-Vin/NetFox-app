@@ -1,0 +1,18 @@
+{"time":"2026-12-22T16:16:01.968689987Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:16:01.969885211Z","level":"INFO","msg":"listening","svc":"playback","addr":":18084"}
+{"time":"2026-12-22T16:16:50.060392022Z","level":"INFO","msg":"stopped","svc":"playback"}
+{"time":"2026-12-22T16:17:16.599686745Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:17:16.600189655Z","level":"INFO","msg":"listening","svc":"playback","addr":":18084"}
+{"time":"2026-12-22T16:17:48.57061963Z","level":"INFO","msg":"stopped","svc":"playback"}
+{"time":"2026-12-22T16:18:15.105192741Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:18:15.10569981Z","level":"INFO","msg":"listening","svc":"playback","addr":":18084"}
+{"time":"2026-12-22T16:18:48.509592051Z","level":"INFO","msg":"stopped","svc":"playback"}
+{"time":"2026-12-22T16:19:16.471855001Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:19:16.472288667Z","level":"INFO","msg":"listening","svc":"playback","addr":":18084"}
+{"time":"2026-12-22T16:19:49.069229066Z","level":"INFO","msg":"stopped","svc":"playback"}
+{"time":"2026-12-22T16:20:15.54616238Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:20:15.546497842Z","level":"INFO","msg":"listening","svc":"playback","addr":":18084"}
+{"time":"2026-12-22T16:20:47.490501284Z","level":"INFO","msg":"stopped","svc":"playback"}
+{"time":"2026-12-22T16:21:16.967497503Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:21:16.967739344Z","level":"INFO","msg":"listening","svc":"playback","addr":":18084"}
+{"time":"2026-12-22T16:22:39.659199908Z","level":"INFO","msg":"stopped","svc":"playback"}

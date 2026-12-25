@@ -1,0 +1,27 @@
+$ RELAY=bin/outbox-relay PG_CONTAINER=orlova-fix-pg DB=plenka6 scripts/outbox-idle-check.sh
+# 1. idx_scan по billing.outbox после каждого выполнения запроса захвата (нарастающим итогом, одно соединение)
+PREPARE
+выполнение 1: idx_scan=5, seq_scan=0
+выполнение 2: idx_scan=10, seq_scan=0
+выполнение 3: idx_scan=15, seq_scan=0
+выполнение 4: idx_scan=20, seq_scan=0
+выполнение 5: idx_scan=25, seq_scan=0
+выполнение 6: idx_scan=30, seq_scan=0
+выполнение 7: idx_scan=31, seq_scan=0
+выполнение 8: idx_scan=32, seq_scan=0
+
+# 2. операторы ретранслятора за 30 с (log_statement = all для роли billing)
+1000ms  за 30 с: запросов захвата 30, begin 30, commit 30, «-- ping» 30, всего операторов 150
+    первые пять операторов окна (один цикл захвата):
+    statement: -- ping
+    statement: begin
+    statement: SELECT set_config('plenka.relay', 'on', true)
+    execute stmtcache_...: WITH candidates AS ( ...
+    statement: commit
+notify  за 30 с: запросов захвата 6, begin 6, commit 6, «-- ping» 6, всего операторов 30
+    первые пять операторов окна (один цикл захвата):
+    statement: -- ping
+    statement: begin
+    statement: SELECT set_config('plenka.relay', 'on', true)
+    execute stmtcache_...: WITH candidates AS ( ...
+    statement: commit

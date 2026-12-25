@@ -1,0 +1,56 @@
+$ bin/gift-producer -brokers localhost:29094 -user 0a000000-0000-4000-8000-000000000002 -title 7e57f11a-0000-4000-8000-000000000006 -id gift-2042 -reason 'обращение 2042'
+sent command_id=gift-2042 partition=2 offset=0
+
+$ docker exec orlova-fix-pg psql -U postgres -d plenka6 -c "SELECT event_id, aggregate_version AS ver, attempts, sent_at IS NOT NULL AS sent FROM billing.outbox WHERE body->>'causation_id' = 'gift-2042'"
+               event_id               | ver | attempts | sent 
+--------------------------------------+-----+----------+------
+ 43ba38d5-b7ef-41e3-95a3-89755105b20d |   2 |        0 | f
+(1 row)
+
+
+$ OUTBOX_LEASE=5s CRASH_AFTER_PUBLISH=1 bin/outbox-relay > relay-crash.log; echo "exit code: $?"; grep -o '"time":"[^"]*"\|"msg":"CRASH.*' relay-crash.log
+exit code: 18
+"time":"2026-12-14T02:17:22.100456543Z"
+"time":"2026-12-14T02:17:22.126091658Z"
+"msg":"CRASH_AFTER_PUBLISH: broker acked, sent_at not written","svc":"billing-outbox-relay","event_id":"43ba38d5-b7ef-41e3-95a3-89755105b20d","topic":"billing.orders.v1","key":"5d61253a-8cab-4471-b8da-89ecc2af05e7","partition":0,"offset":0}
+
+$ docker exec orlova-fix-pg psql -U postgres -d plenka6 -c "SELECT event_id, attempts, sent_at IS NOT NULL AS sent, lease_owner, lease_until::time(3) FROM billing.outbox WHERE body->>'causation_id' = 'gift-2042'"
+               event_id               | attempts | sent | lease_owner | lease_until  
+--------------------------------------+----------+------+-------------+--------------
+ 43ba38d5-b7ef-41e3-95a3-89755105b20d |        1 | f    | vm-69c80c6f | 02:17:27.106
+(1 row)
+
+
+$ OUTBOX_LEASE=5s bin/outbox-relay > relay-2.log & sleep 12; kill $!; grep -o '"time":"[^"]*"\|"msg":"\(relay started\|outbox published\)".*' relay-2.log | paste - -
+"time":"2026-12-14T02:17:22.238669669Z"	"msg":"relay started","svc":"billing-outbox-relay","mode":"notify","lease":"5s"}
+"time":"2026-12-14T02:17:27.273010573Z"	"msg":"outbox published","svc":"billing-outbox-relay","event_id":"43ba38d5-b7ef-41e3-95a3-89755105b20d","topic":"billing.orders.v1","partition":0,"offset":1,"attempt":2,"owner":"vm-39b9a78c"}
+"time":"2026-12-14T02:17:34.236145889Z"	
+
+$ docker exec orlova-fix-pg psql -U postgres -d plenka6 -c "SELECT event_id, created_at::time(3), sent_at::time(3), attempts FROM billing.outbox WHERE body->>'causation_id' = 'gift-2042'"
+               event_id               |  created_at  |   sent_at    | attempts 
+--------------------------------------+--------------+--------------+----------
+ 43ba38d5-b7ef-41e3-95a3-89755105b20d | 02:17:17.985 | 02:17:27.276 |        2
+(1 row)
+
+
+$ docker exec orlova-fix-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic billing.orders.v1 --from-beginning --timeout-ms 6000 --property print.partition=true --property print.offset=true 2>/dev/null | grep gift-2042 | grep -o 'Partition:[0-9]*\|Offset:[0-9]*\|"id": "[^"]*"' | paste - - -
+Partition:0	Offset:0	"id": "43ba38d5-b7ef-41e3-95a3-89755105b20d"
+Partition:0	Offset:1	"id": "43ba38d5-b7ef-41e3-95a3-89755105b20d"
+
+$ docker exec orlova-fix-pg psql -U postgres -d plenka6 -c "SELECT (SELECT count(*) FROM playback.inbox i JOIN billing.outbox o ON o.event_id = i.event_id WHERE o.body->>'causation_id' = 'gift-2042') AS inbox_rows, (SELECT count(*) FROM playback.order_feed WHERE user_id = '0a000000-0000-4000-8000-000000000002') AS feed_rows, (SELECT kind || '/' || status FROM playback.order_feed WHERE user_id = '0a000000-0000-4000-8000-000000000002') AS feed"
+ inbox_rows | feed_rows |      feed      
+------------+-----------+----------------
+          1 |         1 | gift/completed
+(1 row)
+
+
+$ docker exec orlova-fix-kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group playback 2>/dev/null | awk 'NF && $2 ~ /orders|TOPIC/ {print $2, $3, $4, $5, $6}'
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+billing.orders.v1 2 - 0 -
+billing.orders.v1 1 - 0 -
+billing.orders.v1 0 2 2 0
+
+$ grep -h 43ba38d5 relay-crash.log relay-2.log | jq -c "{time, msg, partition, offset, attempt, owner}"
+{"time":"2026-12-14T02:17:22.126091658Z","msg":"CRASH_AFTER_PUBLISH: broker acked, sent_at not written","partition":0,"offset":0,"attempt":null,"owner":null}
+{"time":"2026-12-14T02:17:27.273010573Z","msg":"outbox published","partition":0,"offset":1,"attempt":2,"owner":"vm-39b9a78c"}
+

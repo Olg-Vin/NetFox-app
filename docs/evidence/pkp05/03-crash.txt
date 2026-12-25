@@ -1,0 +1,48 @@
+# DINA=0a000000-0000-4000-8000-000000000507
+$ kill ${PIDS[playback]}; wait ${PIDS[playback]}; echo "playback stopped: $?"
+playback stopped: 0
+
+# playback запущен с CRASH_AFTER_DB_COMMIT=1, журнал playback-crash.log.txt
+$ buy $DINA $FILM
+201 {"id":"64af1829-9c82-4cda-b2c6-04c2226a2984","kind":"purchase","status":"completed","amount_kopecks":14900}
+
+$ wait ${PIDS[playback_crash]}; echo "exit code: $?"
+exit code: 17
+
+$ grep CRASH $EV/playback-crash.log.txt | jq -c '{time: .time[11:23], msg, topic, partition, offset}'
+{"time":"16:15:10.574","msg":"CRASH_AFTER_DB_COMMIT: exit before offset commit","topic":"billing.orders.v1","partition":1,"offset":4}
+
+# DORD=64af1829-9c82-4cda-b2c6-04c2226a2984 (заказ Дины)
+$ group playback
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+catalog.titles.v1 0 1 1 0
+catalog.titles.v1 1 - 0 -
+catalog.titles.v1 2 - 0 -
+billing.orders.v1 2 6 6 0
+billing.orders.v1 1 4 6 2
+billing.orders.v1 0 2 2 0
+
+$ psql_nf "SELECT o.aggregate_version AS ver, i.handled_at::time(3) FROM playback.inbox i JOIN billing.outbox o USING (event_id) WHERE o.aggregate_id='$DORD' ORDER BY 1"; psql_nf "SELECT status, revision FROM playback.order_feed WHERE order_id='$DORD'"
+1 16:15:10.55
+charging 1
+
+# playback запущен обычным образом в 16:15:13
+$ members playback
+kgo-abe9d340… 0 -
+kgo-4a15f643… 0 -
+
+$ for i in $(seq 30); do [ "$(lag_sum playback)" = 0 ] && break; sleep 1; done; date +%T; group playback
+16:15:55
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+catalog.titles.v1 0 1 1 0
+catalog.titles.v1 1 - 0 -
+catalog.titles.v1 2 - 0 -
+billing.orders.v1 2 6 6 0
+billing.orders.v1 1 6 6 0
+billing.orders.v1 0 2 2 0
+
+$ psql_nf "SELECT o.aggregate_version AS ver, i.handled_at::time(3) FROM playback.inbox i JOIN billing.outbox o USING (event_id) WHERE o.aggregate_id='$DORD' ORDER BY 1"; psql_nf "SELECT count(*), max(status), max(revision) FROM playback.order_feed WHERE order_id='$DORD'"
+1 16:15:10.55
+2 16:15:55.103
+1 completed 2
+

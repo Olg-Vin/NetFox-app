@@ -1,0 +1,3 @@
+{"time":"2026-12-22T16:15:09.529716626Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:15:09.530111328Z","level":"INFO","msg":"listening","svc":"playback","addr":":18083"}
+{"time":"2026-12-22T16:15:10.574376421Z","level":"WARN","msg":"CRASH_AFTER_DB_COMMIT: exit before offset commit","svc":"playback","topic":"billing.orders.v1","partition":1,"offset":4}

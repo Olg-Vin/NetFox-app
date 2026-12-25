@@ -1,0 +1,19 @@
+$ cd kit && go test -race -count=1 -v ./outbox/ ./inbox/ 2>&1 | grep -v '^=== RUN'
+--- PASS: TestLeaseExpiryRedelivers (0.14s)
+--- PASS: TestConcurrentRelaysDoNotDuplicate (0.57s)
+    outbox_test.go:182: пачки: ["film-1/v1 film-2/v1 " "film-1/v2 " "film-1/v3 "]
+--- PASS: TestOrderingGuardTakesOneVersionPerAggregate (0.09s)
+    outbox_test.go:216: после сбоя: lease_owner=<nil>, пауза=0.63 с, attempts=1, last_error="kafka: connection refused"
+    outbox_test.go:235: порядок публикации: [{f16b406d-00e7-4cd1-a0e0-7fe86265df4c order-2 v1} {2e5f4f2e-7776-4962-8921-e15a4e3198fc order-1 v1} {48251f75-c6e5-40d4-a4d7-4c22e95bef17 order-1 v2}]
+--- PASS: TestTransientFailureBacksOffAndBlocksLaterVersions (0.09s)
+    outbox_test.go:266: метрики: pending=1 quarantined=1 max_attempts=1 oldest_age=11ms
+--- PASS: TestFatalErrorQuarantinesAndHoldsAggregate (0.09s)
+    outbox_test.go:318: публикации: [{871fd482-cfff-479e-a9ae-d665ffaeefad order-5 v1} {871fd482-cfff-479e-a9ae-d665ffaeefad order-5 v1}]
+--- PASS: TestCrashAfterPublishRepublishesSameEventID (0.43s)
+PASS
+ok  	plenka/kit/outbox	2.415s
+--- PASS: TestRegisterFirstDuplicateAndReuse (0.10s)
+--- PASS: TestRegisterConcurrentExactlyOneFirst (0.18s)
+PASS
+ok  	plenka/kit/inbox	1.307s
+

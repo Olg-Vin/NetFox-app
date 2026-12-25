@@ -1,0 +1,7 @@
+{"time":"2026-12-22T16:10:00.333414583Z","level":"INFO","msg":"listening","svc":"identity","addr":":18078"}
+{"time":"2026-12-22T16:10:07.73633416Z","level":"INFO","msg":"http","svc":"identity","method":"POST","path":"/api/auth/register","status":201,"ms":62,"req":"vm/UIDEATKjpx-000002"}
+{"time":"2026-12-22T16:10:08.587546371Z","level":"INFO","msg":"http","svc":"identity","method":"POST","path":"/api/auth/register","status":201,"ms":72,"req":"vm/UIDEATKjpx-000003"}
+{"time":"2026-12-22T16:10:10.263358964Z","level":"INFO","msg":"http","svc":"identity","method":"POST","path":"/api/auth/register","status":201,"ms":44,"req":"vm/UIDEATKjpx-000004"}
+{"time":"2026-12-22T16:10:11.099441173Z","level":"INFO","msg":"http","svc":"identity","method":"POST","path":"/api/auth/register","status":201,"ms":43,"req":"vm/UIDEATKjpx-000005"}
+{"time":"2026-12-22T16:10:27.49025588Z","level":"INFO","msg":"http","svc":"identity","method":"POST","path":"/api/auth/register","status":201,"ms":40,"req":"vm/UIDEATKjpx-000006"}
+{"time":"2026-12-22T16:10:36.029663766Z","level":"INFO","msg":"stopped","svc":"identity"}

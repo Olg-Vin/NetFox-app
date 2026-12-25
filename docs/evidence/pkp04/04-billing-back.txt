@@ -1,0 +1,35 @@
+$ kill -CONT $BPID; ps -o pid,stat,comm -p $BPID; date +%T
+  PID STAT COMMAND
+30085 Sl   billing
+16:09:44
+
+$ UNTIL_NOT=503 scripts/labs/nf_play.py bob=$BOB -- $FILM 30 1
+16:09:44.980 bob  503 code=access_unavailable       4 ms
+16:09:45.984 bob  503 code=access_unavailable       3 ms
+16:09:46.988 bob  503 code=access_unavailable       3 ms
+16:09:47.991 bob  503 code=access_unavailable       3 ms
+16:09:48.994 bob  503 code=access_unavailable       3 ms
+16:09:49.998 bob  503 code=access_unavailable       3 ms
+16:09:51.001 bob  503 code=access_unavailable       3 ms
+16:09:52.005 bob  503 code=access_unavailable       3 ms
+16:09:53.008 bob  503 code=access_unavailable       3 ms
+16:09:54.012 bob  503 code=access_unavailable       3 ms
+16:09:55.015 bob  503 code=access_unavailable       3 ms
+16:09:56.019 bob  503 code=access_unavailable       3 ms
+16:09:57.023 bob  503 code=access_unavailable       4 ms
+16:09:58.027 bob  503 code=access_unavailable       3 ms
+16:09:59.030 bob  503 code=access_unavailable       3 ms
+16:10:00.033 bob  402 code=not_entitled             6 ms
+
+$ buy $BOB $FILM
+201 {"id":"a42885c3-eaed-4cad-9a8c-79481df720b1","kind":"purchase","status":"completed","amount_kopecks":19900}
+
+$ scripts/labs/nf_play.py bob=$BOB ann=$ANN -- $FILM
+16:10:00.205 bob  200 via=purchase                 12 ms
+16:10:00.217 ann  200 via=purchase                  8 ms
+
+$ grep -c '"msg":"request failed"' $EV/playback.log.txt; grep '"msg":"request failed"' $EV/playback.log.txt | jq -r '.err | split(": ") | .[-1]' | sort | uniq -c
+26
+     20 circuit open
+      6 code = DeadlineExceeded desc = context deadline exceeded
+

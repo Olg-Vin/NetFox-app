@@ -1,0 +1,25 @@
+# billing работает
+$ scripts/labs/nf_load.py wave gate1 $FILM 200
+16:10:08.588 gate1: 200 стартов одновременно
+   132 x 402 not_entitled           мин 112.1  p50 404.4  p95 467.1  макс 485.1 мс
+    68 x 503 busy                   мин 4.6  p50 61.0  p95 172.0  макс 182.1 мс
+
+# billing заморожен (SIGSTOP), breaker замкнут
+$ kill -STOP $BPID; scripts/labs/nf_load.py wave gate2 $FILM 200; fails
+16:10:10.264 gate2: 200 стартов одновременно
+   128 x 503 access_unavailable     мин 505.7  p50 532.1  p95 591.0  макс 629.5 мс
+    72 x 503 busy                   мин 1.2  p50 17.7  p95 64.2  макс 103.2 мс
+    128 code = DeadlineExceeded desc = context deadline exceeded
+
+# сразу после: breaker разомкнут
+$ scripts/labs/nf_load.py wave gate3 $FILM 200; fails
+16:10:11.100 gate3: 200 стартов одновременно
+   200 x 503 access_unavailable     мин 6.3  p50 72.1  p95 158.3  макс 184.9 мс
+    200 circuit open
+
+$ kill -CONT $BPID; sleep 16; scripts/labs/nf_load.py wave gate4 $FILM 200
+16:10:27.491 gate4: 200 стартов одновременно
+   132 x 402 not_entitled           мин 24.7  p50 166.8  p95 201.6  макс 212.3 мс
+    12 x 503 access_unavailable     мин 15.6  p50 81.2  p95 102.0  макс 102.0 мс
+    56 x 503 busy                   мин 5.9  p50 20.8  p95 70.8  макс 100.8 мс
+

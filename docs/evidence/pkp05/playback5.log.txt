@@ -1,0 +1,3 @@
+{"time":"2026-12-22T16:16:17.000377992Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:16:17.00080402Z","level":"INFO","msg":"listening","svc":"playback","addr":":18087"}
+{"time":"2026-12-22T16:16:36.101051324Z","level":"INFO","msg":"stopped","svc":"playback"}

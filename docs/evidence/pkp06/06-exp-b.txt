@@ -1,0 +1,32 @@
+$ CRASH_AFTER_PUBLISH=1 bin/outbox-relay > bin/relay-crash.log 2>&1 & R=$!; sleep 2; go run ./cmd/kafka-producer -order ord-6004 -id cmd-6004; wait $R; echo "exit code: $?"; tail -n 2 bin/relay-crash.log | cut -c31-220
+command_id=cmd-6004 order=ord-6004 partition=2 offset=0
+exit code: 18
+level=INFO msg=published event_id=9f6ab71c-a18e-4451-9115-8355af0e6c5b topic=order.events.v1 partition=2 offset=0
+level=WARN msg="CRASH_AFTER_PUBLISH: broker acked, MarkPublished not called" event_id=9f6ab71c-a18e-4451-9115-8355af0e6c5b
+
+$ docker exec orlova-orderflow-postgres psql -U orderflow -d orderflow -c "SELECT id, attempts, published_at IS NOT NULL AS published, locked_by, locked_until > now() AS lease_active FROM outbox_messages WHERE aggregate_id='ord-6004'"
+                  id                  | attempts | published |   locked_by    | lease_active 
+--------------------------------------+----------+-----------+----------------+--------------
+ 9f6ab71c-a18e-4451-9115-8355af0e6c5b |        0 | f         | relay-eebe4c3e | t
+(1 row)
+
+
+$ cut -c31-220 bin/relay2.log
+level=INFO msg="relay started" owner=relay-2602b4a7 lease=10s crash_after_publish=false
+level=INFO msg=published event_id=9f6ab71c-a18e-4451-9115-8355af0e6c5b topic=order.events.v1 partition=2 offset=1
+
+$ docker exec orlova-orderflow-postgres psql -U orderflow -d orderflow -c "SELECT id, attempts, published_at IS NOT NULL AS published, locked_by FROM outbox_messages WHERE aggregate_id='ord-6004'"
+                  id                  | attempts | published | locked_by 
+--------------------------------------+----------+-----------+-----------
+ 9f6ab71c-a18e-4451-9115-8355af0e6c5b |        0 | t         | 
+(1 row)
+
+
+$ grep -h msg=published bin/relay-crash.log bin/relay2.log | sed 's/level=INFO msg=//; s/\.[0-9]*Z / /'
+time=2026-12-14T00:24:22 published event_id=9f6ab71c-a18e-4451-9115-8355af0e6c5b topic=order.events.v1 partition=2 offset=0
+time=2026-12-14T00:24:32 published event_id=9f6ab71c-a18e-4451-9115-8355af0e6c5b topic=order.events.v1 partition=2 offset=1
+
+$ docker exec orlova-test-kafka-1 /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic order.events.v1 --partition 2 --offset earliest --timeout-ms 5000 --property print.offset=true --property print.key=true 2>/dev/null | grep -o 'Offset:[0-9]*.ord-6004\|"event_id": "[^"]*"' | paste - -
+Offset:0	ord-6004	"event_id": "9f6ab71c-a18e-4451-9115-8355af0e6c5b"
+Offset:1	ord-6004	"event_id": "9f6ab71c-a18e-4451-9115-8355af0e6c5b"
+

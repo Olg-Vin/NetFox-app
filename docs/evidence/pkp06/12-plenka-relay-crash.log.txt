@@ -1,0 +1,2 @@
+{"time":"2026-12-14T02:17:22.100456543Z","level":"INFO","msg":"relay started","svc":"billing-outbox-relay","mode":"notify","lease":"5s"}
+{"time":"2026-12-14T02:17:22.126091658Z","level":"WARN","msg":"CRASH_AFTER_PUBLISH: broker acked, sent_at not written","svc":"billing-outbox-relay","event_id":"43ba38d5-b7ef-41e3-95a3-89755105b20d","topic":"billing.orders.v1","key":"5d61253a-8cab-4471-b8da-89ecc2af05e7","partition":0,"offset":0}

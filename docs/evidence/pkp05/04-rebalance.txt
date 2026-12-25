@@ -1,0 +1,24 @@
+# участник (id обрезан), число разделов, разделы
+$ members playback
+kgo-abe9d340… 6 billing.orders.v1(0) billing.orders.v1(1) billing.orders.v1(2) catalog.titles.v1(0) catalog.titles.v1(1) catalog.titles.v1(2)
+
+# запущена вторая копия playback (порт 18084)
+$ members playback
+kgo-abe9d340… 3 billing.orders.v1(0) billing.orders.v1(1) catalog.titles.v1(0)
+kgo-af30100a… 3 billing.orders.v1(2) catalog.titles.v1(1) catalog.titles.v1(2)
+
+# запущены копии 3–7 (порты 18085–18089): семь участников на шесть разделов (два топика по три)
+$ members playback
+kgo-4ce68555… 1 catalog.titles.v1(0)
+kgo-180f22af… 1 billing.orders.v1(1)
+kgo-abe9d340… 1 billing.orders.v1(0)
+kgo-af30100a… 1 catalog.titles.v1(1)
+kgo-60709272… 1 catalog.titles.v1(2)
+kgo-5a375c8f… 1 billing.orders.v1(2)
+kgo-3a37f38a… 0 -
+
+# копии 3–7 остановлены
+$ members playback
+kgo-abe9d340… 3 billing.orders.v1(0) billing.orders.v1(1) catalog.titles.v1(2)
+kgo-af30100a… 3 billing.orders.v1(2) catalog.titles.v1(0) catalog.titles.v1(1)
+

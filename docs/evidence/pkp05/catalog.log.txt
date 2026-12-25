@@ -1,0 +1,4 @@
+{"time":"2026-12-22T16:14:35.407557812Z","level":"INFO","msg":"listening","svc":"catalog","addr":":18081"}
+{"time":"2026-12-22T16:14:36.261102004Z","level":"INFO","msg":"http","svc":"catalog","method":"POST","path":"/api/admin/titles","status":201,"ms":10,"req":"vm/914GbE7gcV-000002"}
+{"time":"2026-12-22T16:14:36.360452375Z","level":"INFO","msg":"http","svc":"catalog","method":"POST","path":"/api/admin/titles/6b384ef6-4b51-4438-bfc9-bfc8b0a92d77/publish","status":200,"ms":18,"req":"vm/914GbE7gcV-000003"}
+{"time":"2026-12-22T16:22:39.660185967Z","level":"INFO","msg":"stopped","svc":"catalog"}

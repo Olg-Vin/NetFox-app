@@ -1,0 +1,9 @@
+{"time":"2026-12-22T16:04:28.45077063Z","level":"INFO","msg":"listening","svc":"billing","addr":":18082"}
+{"time":"2026-12-22T16:04:30.380904179Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/checkout","status":201,"ms":30,"req":"vm/coJKmoWhHE-000003"}
+{"time":"2026-12-22T16:04:30.448899573Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/checkout","status":200,"ms":3,"req":"vm/coJKmoWhHE-000004"}
+{"time":"2026-12-22T16:09:44.914434892Z","level":"INFO","msg":"outbox stats","svc":"billing","pending":0,"oldest_age_ms":0,"max_attempts":0,"quarantined":0}
+{"time":"2026-12-22T16:09:44.916516652Z","level":"WARN","msg":"kafka fetch","svc":"billing","topic":"","partition":0,"err":"unable to join group session: UNKNOWN_MEMBER_ID: The coordinator is not aware of this member."}
+{"time":"2026-12-22T16:09:44.920393177Z","level":"WARN","msg":"kafka fetch","svc":"billing","topic":"","partition":0,"err":"unable to join group session: UNKNOWN_MEMBER_ID: The coordinator is not aware of this member."}
+{"time":"2026-12-22T16:10:00.11523078Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/checkout","status":201,"ms":16,"req":"vm/coJKmoWhHE-000005"}
+{"time":"2026-12-22T16:10:28.457806144Z","level":"INFO","msg":"outbox stats","svc":"billing","pending":0,"oldest_age_ms":0,"max_attempts":0,"quarantined":0}
+{"time":"2026-12-22T16:10:36.04054356Z","level":"INFO","msg":"stopped","svc":"billing"}

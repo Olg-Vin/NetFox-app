@@ -1,0 +1,12 @@
+$ cd kit && go test -race -count=1 -v -run "TestFix|TestReplayAndSkip" ./outbox/ 2>&1 | grep -v "^=== RUN"
+    repair_test.go:86: outbox после отправки: sent=true, last_error IS NULL=true
+        outbox_repairs: ticket=PLK-7, reason="fatal publish error: MESSAGE_TOO_LARGE"
+        old_body: 10368 симв., совпадает со старым телом: true; new_body совпадает: true
+--- PASS: TestFixKeepsOldBodyAfterPublish (0.11s)
+    repair_test.go:135: опубликовано: [order-1/v1 order-2/v2]
+        журнал:
+        replay PLK-1: fatal publish error: TOPIC_AUTHORIZATION_FAILED
+        skip PLK-2: fatal publish error: TOPIC_AUTHORIZATION_FAILED
+--- PASS: TestReplayAndSkipAreJournaled (0.12s)
+PASS
+ok  	plenka/kit/outbox	1.243s

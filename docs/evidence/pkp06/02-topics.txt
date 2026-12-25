@@ -1,0 +1,9 @@
+$ docker exec orlova-test-kafka-1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic order.commands.v1 --partitions 3 --replication-factor 1 2>&1 | grep -v WARNING
+Created topic order.commands.v1.
+
+$ docker exec orlova-test-kafka-1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic order.events.v1 --partitions 3 --replication-factor 1 2>&1 | grep -v WARNING
+Created topic order.events.v1.
+
+$ docker exec orlova-test-kafka-1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic order.results.v1 --partitions 3 --replication-factor 1 2>&1 | grep -v WARNING
+Created topic order.results.v1.
+

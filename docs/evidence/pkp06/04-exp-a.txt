@@ -1,0 +1,40 @@
+$ CRASH_AFTER_DB_COMMIT=1 bin/order-command-worker > bin/worker-crash.log 2>&1 & W=$!; sleep 4; go run ./cmd/kafka-producer -order ord-6002 -id cmd-6002; wait $W; echo "exit code: $?"; tail -n 2 bin/worker-crash.log | cut -c31-200
+command_id=cmd-6002 order=ord-6002 partition=1 offset=0
+exit code: 17
+level=INFO msg="command handled" partition=1 offset=0 key=ord-6002 duplicate=false
+level=WARN msg="CRASH_AFTER_DB_COMMIT: exit before offset commit" partition=1 offset=0
+
+$ docker exec orlova-orderflow-postgres psql -U orderflow -d orderflow -Atc "SELECT 'orders='||(SELECT count(*) FROM orders WHERE id='ord-6002')||' inbox='||(SELECT count(*) FROM command_inbox WHERE message_id='cmd-6002')||' outbox='||(SELECT count(*) FROM outbox_messages WHERE aggregate_id='ord-6002')"
+orders=1 inbox=1 outbox=1
+
+$ docker exec orlova-test-kafka-1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group order-command-v1 2>/dev/null | awk 'NF{print $2, $3, $4, $5, $6}'
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+order.commands.v1 0 1 1 0
+order.commands.v1 1 - 1 -
+order.commands.v1 2 - 0 -
+
+$ cut -c31-200 bin/worker2.log
+level=INFO msg="worker started" group=order-command-v1 crash_after_db_commit=false
+level=INFO msg="command handled" partition=1 offset=0 key=ord-6002 duplicate=true
+level=INFO msg="offset committed" partition=1 offset=0
+
+$ docker exec orlova-orderflow-postgres psql -U orderflow -d orderflow -Atc "SELECT 'orders='||(SELECT count(*) FROM orders WHERE id='ord-6002')||' inbox='||(SELECT count(*) FROM command_inbox WHERE message_id='cmd-6002')||' outbox='||(SELECT count(*) FROM outbox_messages WHERE aggregate_id='ord-6002')"
+orders=1 inbox=1 outbox=1
+
+$ docker exec orlova-orderflow-postgres psql -U orderflow -d orderflow -c "SELECT message_id, partition_id, offset_id, processed_at::time(0) FROM command_inbox ORDER BY processed_at"
+ message_id | partition_id | offset_id | processed_at 
+------------+--------------+-----------+--------------
+ cmd-6001   |            0 |         0 | 00:22:29
+ cmd-6002   |            1 |         0 | 00:22:48
+(2 rows)
+
+
+$ docker exec orlova-test-kafka-1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group order-command-v1 2>/dev/null | awk 'NF{print $2, $3, $4, $5, $6}'
+TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+order.commands.v1 0 1 1 0
+order.commands.v1 1 1 1 0
+order.commands.v1 2 - 0 -
+
+$ docker exec orlova-test-kafka-1 /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic order.events.v1 --partition 1 --offset earliest --timeout-ms 4000 --property print.offset=true 2>/dev/null | grep ord-6002 | grep -o 'Offset:[0-9]*\|"event_id": "[^"]*"' | paste - -
+Offset:0	"event_id": "faadd625-fc89-4a4e-84bc-bee617656bc8"
+

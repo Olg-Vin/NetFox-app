@@ -1,0 +1,21 @@
+{"time":"2026-12-22T16:12:38.872242978Z","level":"WARN","msg":"tail: waiting for kafka","svc":"playback","topic":"billing.orders.v1","err":"UNKNOWN_TOPIC_OR_PARTITION: This server does not host this topic-partition."}
+{"time":"2026-12-22T16:12:38.96615788Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:12:38.966596337Z","level":"INFO","msg":"listening","svc":"playback","addr":":18083"}
+{"time":"2026-12-22T16:12:54.510717004Z","level":"INFO","msg":"stopped","svc":"playback"}
+{"time":"2026-12-22T16:13:01.692831799Z","level":"WARN","msg":"tail: waiting for kafka","svc":"playback","topic":"billing.orders.v1","err":"UNKNOWN_TOPIC_OR_PARTITION: This server does not host this topic-partition."}
+{"time":"2026-12-22T16:13:02.045398692Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:13:02.046288936Z","level":"INFO","msg":"listening","svc":"playback","addr":":18083"}
+{"time":"2026-12-22T16:13:18.134735257Z","level":"INFO","msg":"stopped","svc":"playback"}
+{"time":"2026-12-22T16:13:25.276510184Z","level":"WARN","msg":"tail: waiting for kafka","svc":"playback","topic":"billing.orders.v1","err":"UNKNOWN_TOPIC_OR_PARTITION: This server does not host this topic-partition."}
+{"time":"2026-12-22T16:13:25.360262383Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:13:25.360711243Z","level":"INFO","msg":"listening","svc":"playback","addr":":18083"}
+{"time":"2026-12-22T16:13:40.426349351Z","level":"INFO","msg":"stopped","svc":"playback"}
+{"time":"2026-12-22T16:13:47.872769064Z","level":"WARN","msg":"tail: waiting for kafka","svc":"playback","topic":"billing.orders.v1","err":"UNKNOWN_TOPIC_OR_PARTITION: This server does not host this topic-partition."}
+{"time":"2026-12-22T16:13:47.944645511Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:13:47.945078108Z","level":"INFO","msg":"listening","svc":"playback","addr":":18083"}
+{"time":"2026-12-22T16:14:03.555332743Z","level":"INFO","msg":"stopped","svc":"playback"}
+{"time":"2026-12-22T16:14:11.08353303Z","level":"WARN","msg":"tail: waiting for kafka","svc":"playback","topic":"billing.orders.v1","err":"UNKNOWN_TOPIC_OR_PARTITION: This server does not host this topic-partition."}
+{"time":"2026-12-22T16:14:11.186606121Z","level":"WARN","msg":"tail: waiting for kafka","svc":"playback","topic":"billing.orders.v1","err":"UNKNOWN_TOPIC_OR_PARTITION: This server does not host this topic-partition."}
+{"time":"2026-12-22T16:14:11.33180885Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:14:11.332143705Z","level":"INFO","msg":"listening","svc":"playback","addr":":18083"}
+{"time":"2026-12-22T16:14:26.755658089Z","level":"INFO","msg":"stopped","svc":"playback"}

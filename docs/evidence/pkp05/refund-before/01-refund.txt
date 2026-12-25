@@ -1,0 +1,49 @@
+# код: ead2811; две копии playback, порты 18083 и 18084
+# зритель 1: U=0a000000-0000-4000-8000-000000000521
+$ buy $U $FILM | cut -c1-3; starts v1 $U
+201
+копия 1: 15:50:00.469 v1   200 via=purchase                 30 ms
+копия 2: 15:50:00.566 v1   200 via=purchase                 15 ms
+
+$ refund $U; for i in $(seq 50); do [ "$(feed $U)" = 'refunded 4' ] && break; sleep 0.1; done; feed $U; sleep 3; starts v1 $U
+ refunded 200
+refunded 4
+копия 1: 15:50:04.514 v1   402 code=not_entitled             6 ms
+копия 2: 15:50:04.583 v1   200 via=purchase                  9 ms
+
+# зритель 2: U=0a000000-0000-4000-8000-000000000522
+$ buy $U $FILM | cut -c1-3; starts v2 $U
+201
+копия 1: 15:50:04.719 v2   200 via=purchase                 10 ms
+копия 2: 15:50:04.794 v2   200 via=purchase                  9 ms
+
+$ refund $U; for i in $(seq 50); do [ "$(feed $U)" = 'refunded 4' ] && break; sleep 0.1; done; feed $U; sleep 3; starts v2 $U
+ refunded 200
+refunded 4
+копия 1: 15:50:08.284 v2   402 code=not_entitled             7 ms
+копия 2: 15:50:08.365 v2   200 via=purchase                  8 ms
+
+# зритель 3: U=0a000000-0000-4000-8000-000000000523
+$ buy $U $FILM | cut -c1-3; starts v3 $U
+201
+копия 1: 15:50:08.505 v3   200 via=purchase                  8 ms
+копия 2: 15:50:08.583 v3   200 via=purchase                 10 ms
+
+$ refund $U; for i in $(seq 50); do [ "$(feed $U)" = 'refunded 4' ] && break; sleep 0.1; done; feed $U; sleep 3; starts v3 $U
+ refunded 200
+refunded 4
+копия 1: 15:50:12.074 v3   200 via=purchase                  7 ms
+копия 2: 15:50:12.147 v3   402 code=not_entitled             6 ms
+
+# зритель 4: U=0a000000-0000-4000-8000-000000000524
+$ buy $U $FILM | cut -c1-3; starts v4 $U
+201
+копия 1: 15:50:12.288 v4   200 via=purchase                  9 ms
+копия 2: 15:50:12.360 v4   200 via=purchase                  8 ms
+
+$ refund $U; for i in $(seq 50); do [ "$(feed $U)" = 'refunded 4' ] && break; sleep 0.1; done; feed $U; sleep 3; starts v4 $U
+ refunded 200
+refunded 4
+копия 1: 15:50:15.836 v4   402 code=not_entitled             6 ms
+копия 2: 15:50:15.909 v4   200 via=purchase                  6 ms
+

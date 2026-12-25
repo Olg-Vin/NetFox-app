@@ -1,0 +1,12 @@
+{"time":"2026-12-22T15:49:49.632908126Z","level":"INFO","msg":"listening","svc":"billing","addr":":18082"}
+{"time":"2026-12-22T15:50:00.358427663Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/checkout","status":201,"ms":18,"req":"vm/NwtSNnxtTx-000002"}
+{"time":"2026-12-22T15:50:01.23090781Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/admin/orders/cf811b71-a93c-4cb2-90fb-1af4bfb3e589/refund","status":200,"ms":508,"req":"vm/NwtSNnxtTx-000003"}
+{"time":"2026-12-22T15:50:04.651590947Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/checkout","status":201,"ms":11,"req":"vm/NwtSNnxtTx-000004"}
+{"time":"2026-12-22T15:50:04.980444512Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/admin/orders/31b883a1-422c-47e7-9d0b-5241ec71042f/refund","status":200,"ms":26,"req":"vm/NwtSNnxtTx-000005"}
+{"time":"2026-12-22T15:50:08.437096473Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/checkout","status":201,"ms":16,"req":"vm/NwtSNnxtTx-000006"}
+{"time":"2026-12-22T15:50:08.778095667Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/admin/orders/e39ad655-30fe-4f17-9ef5-c1854ba3fbb6/refund","status":200,"ms":27,"req":"vm/NwtSNnxtTx-000007"}
+{"time":"2026-12-22T15:50:12.215285381Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/checkout","status":201,"ms":13,"req":"vm/NwtSNnxtTx-000008"}
+{"time":"2026-12-22T15:50:12.544356728Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/admin/orders/39cae5a2-1a4b-496d-875e-c8972571a771/refund","status":200,"ms":28,"req":"vm/NwtSNnxtTx-000009"}
+{"time":"2026-12-22T15:50:23.186180407Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/checkout","status":201,"ms":14,"req":"vm/NwtSNnxtTx-000010"}
+{"time":"2026-12-22T15:50:23.627993557Z","level":"INFO","msg":"http","svc":"billing","method":"POST","path":"/api/billing/admin/orders/f53d6790-afb9-4d1d-9586-e535f55969f1/refund","status":200,"ms":37,"req":"vm/NwtSNnxtTx-000011"}
+{"time":"2026-12-22T15:50:32.285406107Z","level":"INFO","msg":"stopped","svc":"billing"}

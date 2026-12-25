@@ -1,0 +1,11 @@
+time=2026-12-14T00:22:56.005Z level=INFO msg="worker started" group=order-command-v1 crash_after_db_commit=false
+time=2026-12-14T00:23:36.454Z level=INFO msg="command handled" partition=1 offset=0 key=ord-6002 duplicate=true
+time=2026-12-14T00:23:36.456Z level=INFO msg="offset committed" partition=1 offset=0
+time=2026-12-14T00:23:47.638Z level=ERROR msg="record sent to DLQ" partition=1 offset=1 err="message id reused with different payload"
+time=2026-12-14T00:23:47.641Z level=INFO msg="offset committed" partition=1 offset=1
+time=2026-12-14T00:23:49.465Z level=ERROR msg="record sent to DLQ" partition=0 offset=1 err="decode envelope: invalid character 'o' looking for beginning of object key string"
+time=2026-12-14T00:23:49.468Z level=INFO msg="offset committed" partition=0 offset=1
+time=2026-12-14T00:23:49.995Z level=INFO msg="command handled" partition=1 offset=2 key=ord-6003 duplicate=false
+time=2026-12-14T00:23:49.997Z level=INFO msg="offset committed" partition=1 offset=2
+time=2026-12-14T00:24:22.608Z level=INFO msg="command handled" partition=2 offset=0 key=ord-6004 duplicate=false
+time=2026-12-14T00:24:22.609Z level=INFO msg="offset committed" partition=2 offset=0

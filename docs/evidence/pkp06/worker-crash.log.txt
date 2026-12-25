@@ -1,0 +1,3 @@
+time=2026-12-14T00:22:42.923Z level=INFO msg="worker started" group=order-command-v1 crash_after_db_commit=true
+time=2026-12-14T00:22:47.946Z level=INFO msg="command handled" partition=1 offset=0 key=ord-6002 duplicate=false
+time=2026-12-14T00:22:47.946Z level=WARN msg="CRASH_AFTER_DB_COMMIT: exit before offset commit" partition=1 offset=0

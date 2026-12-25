@@ -1,0 +1,11 @@
+$ cd services/billing && go test -race -count=1 -v -run 'TestOutboxCommittedWithOrder|TestOutboxRolledBackWithOrder|TestOutboxFailureBeforeEventAppend' . 2>&1 | grep -v '^=== RUN'
+--- PASS: TestOutboxCommittedWithOrder (0.29s)
+    outbox_test.go:169: сбой после записи события: заказов 0, событий 0
+--- PASS: TestOutboxRolledBackWithOrder (0.35s)
+    outbox_test.go:365: сбой при записи события: ERROR: outbox is down (SQLSTATE P0001)
+    outbox_test.go:367: после сбоя: заказов 0, покупок 0, событий 0
+    outbox_test.go:376: сбой устранён, тот же ключ: заказ 0f9337f6-188b-43a6-9cba-16cd804dcc51, статус completed, повтор=false
+--- PASS: TestOutboxFailureBeforeEventAppend (0.30s)
+PASS
+ok  	plenka/billing	1.966s
+

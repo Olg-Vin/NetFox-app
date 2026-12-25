@@ -1,0 +1,5 @@
+time=2026-12-14T00:24:22.739Z level=INFO msg="relay started" owner=relay-2602b4a7 lease=10s crash_after_publish=false
+time=2026-12-14T00:24:32.654Z level=INFO msg=published event_id=9f6ab71c-a18e-4451-9115-8355af0e6c5b topic=order.events.v1 partition=2 offset=1
+time=2026-12-14T00:25:38.736Z level=INFO msg=published event_id=df5afcca-ae02-423d-b984-6db6c4481e34 topic=order.results.v1 partition=0 offset=0
+time=2026-12-14T00:25:48.724Z level=INFO msg=published event_id=baa09dce-9044-4326-b98b-fc5bb23f674e topic=order.events.v1 partition=2 offset=2
+time=2026-12-14T00:25:48.727Z level=INFO msg=published event_id=287aea86-b27b-4792-bebc-b7822af5878f topic=order.results.v1 partition=2 offset=1

@@ -1,0 +1,11 @@
+$ go vet ./...
+
+$ TEST_DATABASE_URL="postgres://orderflow:orderflow-local@localhost:25433/orderflow_t?sslmode=disable" go test -race -count=1 -v ./... 2>&1 | grep -E "^(--- |ok)|два ретранслятора"
+--- PASS: TestNewValidatesAndTotals (0.00s)
+--- PASS: TestHandleRedeliveryAndContract (0.06s)
+ok  	example.com/orderflow/internal/order	1.082s
+--- PASS: TestClaimKeepsAggregateOrder (0.06s)
+    store_test.go:126: два ретранслятора: 20 агрегатов × 3 версии, у каждого порядок 1, 2, 3
+--- PASS: TestTwoRelaysKeepOrder (0.29s)
+ok  	example.com/orderflow/internal/platform/outbox	1.375s
+

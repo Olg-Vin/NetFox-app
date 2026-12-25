@@ -1,0 +1,19 @@
+# buy, film, psql_nf, group — функции из scripts/labs/netfox_lib.sh
+$ docker ps --filter name=orlova-nf- --format '{{.Names}} {{.Image}} {{.Ports}}'
+orlova-nf-kafka apache/kafka:3.8.0 9092/tcp, 0.0.0.0:39092->39092/tcp
+orlova-nf-pg postgres:16-alpine 0.0.0.0:35432->5432/tcp
+
+$ for u in http://127.0.0.1:18081 http://127.0.0.1:18082 http://127.0.0.1:18083; do echo "$u $(curl --noproxy '*' -s $u/health/ready)"; done
+http://127.0.0.1:18081 {"status":"ready"}
+http://127.0.0.1:18082 {"status":"ready"}
+http://127.0.0.1:18083 {"status":"ready"}
+
+# FILM=e398d9ca-63d6-4723-8872-4eb09e79b0f8 (фильм за 199 ₽, не в подписке), ANN=0a000000-0000-4000-8000-0000000004a1, BOB=0a000000-0000-4000-8000-0000000004b2
+$ psql_nf "SELECT 'billing', status, price_kopecks FROM billing.title_replica WHERE id='$FILM' UNION ALL SELECT 'playback', status, revision FROM playback.title_replica WHERE id='$FILM'"
+billing published 19900
+playback published 2
+
+$ buy $ANN $FILM; buy $ANN $FILM
+201 {"id":"f166a5aa-99c1-47a8-8a6d-171b0611b16a","kind":"purchase","status":"completed","amount_kopecks":19900}
+200 {"id":"f166a5aa-99c1-47a8-8a6d-171b0611b16a","kind":"purchase","status":"completed","amount_kopecks":19900}
+

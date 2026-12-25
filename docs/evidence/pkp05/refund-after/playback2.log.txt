@@ -1,0 +1,14 @@
+{"time":"2026-12-22T16:11:40.755355619Z","level":"INFO","msg":"tail started","svc":"playback","topic":"billing.orders.v1","partitions":3}
+{"time":"2026-12-22T16:11:40.755771907Z","level":"INFO","msg":"listening","svc":"playback","addr":":18084"}
+{"time":"2026-12-22T16:11:50.973487349Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":14,"req":"vm/zllDKafSL8-000002"}
+{"time":"2026-12-22T16:11:55.18785445Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":402,"ms":4,"req":"vm/zllDKafSL8-000003"}
+{"time":"2026-12-22T16:11:55.480075288Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":10,"req":"vm/zllDKafSL8-000004"}
+{"time":"2026-12-22T16:11:59.083423422Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":402,"ms":2,"req":"vm/zllDKafSL8-000005"}
+{"time":"2026-12-22T16:11:59.357419573Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":5,"req":"vm/zllDKafSL8-000006"}
+{"time":"2026-12-22T16:12:02.966881207Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":402,"ms":3,"req":"vm/zllDKafSL8-000007"}
+{"time":"2026-12-22T16:12:03.225267511Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":6,"req":"vm/zllDKafSL8-000008"}
+{"time":"2026-12-22T16:12:06.834874462Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":402,"ms":3,"req":"vm/zllDKafSL8-000009"}
+{"time":"2026-12-22T16:12:14.159277204Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":5,"req":"vm/zllDKafSL8-000010"}
+{"time":"2026-12-22T16:12:17.592651976Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":200,"ms":8,"req":"vm/zllDKafSL8-000011"}
+{"time":"2026-12-22T16:12:21.077892719Z","level":"INFO","msg":"http","svc":"playback","method":"POST","path":"/api/playback/start","status":402,"ms":3,"req":"vm/zllDKafSL8-000012"}
+{"time":"2026-12-22T16:12:23.152695308Z","level":"INFO","msg":"stopped","svc":"playback"}

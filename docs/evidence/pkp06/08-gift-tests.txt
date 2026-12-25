@@ -1,0 +1,19 @@
+$ cd services/billing && go test -race -count=1 -run Gift -v . 2>&1 | grep -v '^=== RUN'
+    gift_test.go:75: после первой доставки: {Inbox:1 Orders:1 Purchases:1 OrderEvents:1 Results:0}
+    gift_test.go:84: после двух повторов: {Inbox:1 Orders:1 Purchases:1 OrderEvents:1 Results:0}
+--- PASS: TestGiftCommandAtomicAndRedelivered (0.15s)
+    gift_test.go:122: тот же id, другое тело: permanent: message id reused with different payload
+--- PASS: TestGiftCommandIDReusedWithOtherPayload (0.14s)
+    gift_test.go:148: две команды на один подарок: {Inbox:2 Orders:1 Purchases:1 OrderEvents:1 Results:1}, отказ=already_owned
+--- PASS: TestTwoCommandsSameGiftSecondRejected (0.14s)
+    gift_test.go:180: cmd-series → {Duplicate:false OrderID: Rejected:not_for_sale}
+    gift_test.go:180: cmd-unknown → {Duplicate:false OrderID: Rejected:title_not_found}
+    gift_test.go:180: cmd-bad-user → {Duplicate:false OrderID: Rejected:invalid_command}
+--- PASS: TestGiftRejections (0.18s)
+--- PASS: TestGiftRolledBackWhenOutboxFails (0.14s)
+    gift_test.go:253: четыре одновременные доставки: выдано 1, повторов 3
+--- PASS: TestGiftConcurrentDeliveryOneEffect (0.18s)
+--- PASS: TestGiftIsNotRefundable (0.15s)
+PASS
+ok  	plenka/billing	2.084s
+
